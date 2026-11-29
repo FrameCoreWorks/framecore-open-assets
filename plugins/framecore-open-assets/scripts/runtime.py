@@ -184,7 +184,7 @@ def requester(text):
         return None
     plugin, _, version = text.partition('@')
     if not plugin.strip():
-        raise Refused('input_limit', 'Give the requester as name@version, for example framecore-work-creative-studio@1.151.0')
+        raise Refused('input_limit', 'Give the requester as name@version, for example framecore-work-creative-studio@1.180.14')
     return {'plugin': plugin, 'version': version or None}
 
 
@@ -297,7 +297,7 @@ def main(argv=None):
     for p in sub.choices.values():
         p.add_argument('--envelope-out', help='Also write a framecore-task-result/1 envelope to this new file')
         p.add_argument('--task-id', help='Caller task id to echo; omit for a standalone job')
-        p.add_argument('--requester', help='Calling plugin as name@version, e.g. framecore-work-creative-studio@1.151.0')
+        p.add_argument('--requester', help='Calling plugin as name@version, e.g. framecore-work-creative-studio@1.180.14')
         p.add_argument('--owner', help='Who accepts the result (for example studio or user)')
     domains = sub.add_parser('domains', help='Print every reviewed provider host, one per line, for a network allowlist; no network')
     domains.add_argument('--provider', choices=list(REGISTRY), action='append')
