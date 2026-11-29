@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.1, 2026-11-29
+
+Trigger: two independent audits of the five FrameCore Works repositories (2026-11-29), each finding checked at the source first.
+
+- `references/contract.md` names the eight categories (icons and fonts since 0.8.0; it said six). `references/provider-index.md` lists Iconify and Fontsource, so the table holds all 25 providers.
+- `providers/kenney.md` describes what happens when a third-party mirror disappears (HTTP 404, typed refusal, no file written, other SFX providers instead). A per-file hash list was not added: a raw URL pinned to a commit cannot serve other bytes, and every download is already decoded and hashed into its provenance record.
+- The `--requester` example names a current Studio version instead of 1.151.0.
+- CI runs `claude plugin validate --strict` (Claude Code 2.1.296, as in the other repositories) for the plugin and the marketplace. The README lead no longer opens with the 0.2.1 hosted receipt; the validation records and first-package history are linked, with a handover in `docs/`.
+- Not changed after checking: `tools/check.py` already stops with a clear message when PyYAML is missing (a documented development requirement in `requirements-dev.txt`; the plugin CLI does not use it). The Codex route through Creative Studio's marketplace is the guide's single documented Codex route.
+- Checks: `tools/check.py` passes. ChatGPT Work, Codex and Claude apps: NOT_RUN.
+
 ## 0.9.0, 2026-11-18
 
 Trigger: owner requests 2026-11-18 ("Dodaj jak najwięcej efektów Kenney, OpenGameArt", "sprawdź Sonniss", "znaleźć więcej dostawców dźwięków") to cover sound effects for reels in any format; the gaps came from the 2026-11-18 review of a third-party SFX library (impact, glitch, riser, whoosh).

@@ -2,7 +2,7 @@
 
 ## Inputs
 
-Supply the actual host and model, a provider or explicitly federated selection, one of six categories,
+Supply the actual host and model, a provider or explicitly federated selection, one of eight categories (photos, graphics, audio, music, sfx, video, icons, fonts),
 a query up to 240 characters and 1-5 results/provider. Downloads consume an unchanged signed search
 result from the same state directory, runtime revision and host, less than one day old. Select result
 and variant by zero-based index. Output paths must be new and outside the plugin package.

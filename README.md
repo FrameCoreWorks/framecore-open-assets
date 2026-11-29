@@ -2,7 +2,7 @@
 
 Standalone asset-sourcing plugin for **ChatGPT Work, Codex and Claude**, maintained by FrameCore Works. Find media through documented public APIs, check each asset's rights, and download verified files with source and attribution records.
 
-**Current plugin version: 0.9.0.** The ChatGPT Work copy is updated from this source; the only stored readback receipt is for 0.2.1 (see [validation](docs/VALIDATION.md)). This repository adds its own installation guide, single-plugin marketplace, validation, reproducible packaging and CI. Creative Studio, FrameCut and FrameCore Works Toolbox (its built-in Earshot capability imports eligible audio) are optional consumers of its provenance records; none is required to run this plugin. Callers can ask for a shared `framecore-task-result/1` envelope and read `capabilities.json` to discover what it offers.
+**Current plugin version: 0.9.1.** This repository adds its own installation guide, single-plugin marketplace, validation, reproducible packaging and CI. Creative Studio, FrameCut and FrameCore Works Toolbox (its built-in Earshot capability imports eligible audio) are optional consumers of its provenance records; none is required to run this plugin. Callers can ask for a shared `framecore-task-result/1` envelope and read `capabilities.json` to discover what it offers.
 
 > **Working in a cloud session (Claude Code on the web or phone, a cloud container)?** Media sites are often blocked there by default. Before your first search, ask the assistant to run `runtime.py reach` (or run the command under [If search fails](#if-search-fails)); it shows in a few seconds which providers this environment can reach and prints the list of domains to allow.
 
@@ -12,7 +12,8 @@ Standalone asset-sourcing plugin for **ChatGPT Work, Codex and Claude**, maintai
 - [Provider coverage](plugins/framecore-open-assets/skills/open-assets/references/provider-index.md)
 - [Commands and output contract](plugins/framecore-open-assets/skills/open-assets/references/contract.md)
 - [Development and release workflow](CONTRIBUTING.md)
-- [Changes from the uploaded 0.1.1 package](docs/SOURCE_SYNC.md)
+- [Validation records](docs/VALIDATION.md) and the [history of the first hosted packages](docs/SOURCE_SYNC.md)
+- [Latest handover](docs/handover-2026-11-29.md)
 - [Plugin changelog](plugins/framecore-open-assets/CHANGELOG.md)
 
 From the repository root, inspect local capabilities without a network request:

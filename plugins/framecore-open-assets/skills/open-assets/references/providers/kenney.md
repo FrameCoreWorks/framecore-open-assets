@@ -17,4 +17,6 @@ Why mirrors: kenney.nl disallows AI agents (ClaudeBot, Claude-User and others) i
 
 No account or key. The file names are embedded in the module (read from the pinned trees on 2026-11-18), so a search makes no request. Query words are matched against file names, with a small synonym map for reel vocabulary (hit, boom, glitch, typing, ui, hover, notification, riser, foley, page, coin, transition). Synonym-only matches for riser, transition, glitch and typing carry an "approximate match" warning. A download reads one WAV or OGG from raw.githubusercontent.com. Gaps: no real whooshes or long cinematic risers; the sounds are short (mostly under 2 s).
 
+If a mirror's owner deletes or makes the repository private, its pinned files return HTTP 404: the download stops with a typed refusal and no file is written. Search still lists that pack (its names are embedded), so offer SFX Kit, Adbertiser or UI SFX instead until a new mirror is reviewed and pinned. A pinned commit cannot change the bytes it serves, so no extra per-file hash is recorded; each download is still decoded and its SHA-256 written to the provenance record.
+
 Live check 2026-11-18 (Claude Code cloud): "glitch" verified one WAV (0.02 s) and "impact metal" downloaded one OGG (0.17 s); both fully decoded, CC0, eligible. ChatGPT Work: NOT_RUN.
