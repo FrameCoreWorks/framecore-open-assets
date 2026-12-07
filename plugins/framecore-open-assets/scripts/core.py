@@ -17,7 +17,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-VERSION = '0.9.1'
+VERSION = '0.10.0'
 ROOT = Path(__file__).resolve().parents[1]
 CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/'
 PDM = 'https://creativecommons.org/publicdomain/mark/1.0/'
@@ -518,3 +518,74 @@ def download(client, item, target, choice=0, accept_sa=False, review_note=None, 
         return record
     finally:
         Path(tmp).unlink(missing_ok=True)
+
+
+def slice_sprite(source, out_dir, samples='all'):
+    """Cut a downloaded sprite file (button-sounds/1 layout) into single press/release WAV files with sidecars.
+
+    Reads the source's own sidecar, refuses a source whose bytes no longer match it, never overwrites, writes every
+    piece with its own sidecar carrying the parent's licence, creator and provenance plus the cut segment.
+    """
+    source = Path(source)
+    sidecar = Path(str(source) + '.asset.json')
+    if not source.is_file() or not sidecar.is_file():
+        raise Refused('missing_source', 'Slice a file downloaded by this runtime, with its .asset.json sidecar')
+    parent = json.loads(sidecar.read_text())
+    layout = (parent.get('selected_variant') or {}).get('sprite')
+    if not layout or layout.get('layout') != 'button-sounds/1':
+        raise Refused('not_a_sprite', 'This file has no sprite layout; only sprite sounds can be sliced')
+    if hashlib.sha256(source.read_bytes()).hexdigest() != parent.get('sha256'):
+        raise Refused('hash_mismatch', 'The file differs from its sidecar; download it again before slicing')
+    if not shutil.which('ffmpeg'):
+        raise Refused('decoder_missing', 'FFmpeg is required to slice audio')
+    segments = {f'{kind}{n}': seg for kind in ('down', 'up')
+                for n, seg in enumerate(layout[kind + '_ms'], 1)}
+    wanted = list(segments) if samples == 'all' else [s.strip() for s in str(samples).split(',') if s.strip()]
+    unknown = [s for s in wanted if s not in segments]
+    if unknown or not wanted:
+        raise Refused('invalid_segment', 'Unknown segment(s): ' + ', '.join(unknown) + '; use ' + ', '.join(segments))
+    out_dir = Path(out_dir)
+    if ROOT == out_dir.resolve() or ROOT in out_dir.resolve().parents:
+        raise Refused('package_output', 'Save sliced assets outside the plugin package')
+    stem = source.stem
+    targets = [(name, out_dir / f'{stem}-{name}.wav') for name in wanted]
+    for _, t in targets:
+        if t.exists() or t.is_symlink() or Path(str(t) + '.asset.json').exists():
+            raise Refused('output_exists', 'Choose a new output folder; existing files are never overwritten')
+    out_dir.mkdir(parents=True, exist_ok=True)
+    written = []
+    for name, target in targets:
+        start, length = segments[name]
+        fade = 0.004
+        fd, tmp = tempfile.mkstemp(dir=out_dir, suffix='.wav')
+        os.close(fd)
+        try:
+            run = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-protocol_whitelist', 'file,pipe',
+                                  '-i', str(source), '-af',
+                                  f'atrim=start={start / 1000:.3f}:duration={length / 1000:.3f},asetpts=PTS-STARTPTS,'
+                                  f'afade=t=out:st={length / 1000 - fade:.3f}:d={fade}',
+                                  '-c:a', 'pcm_s24le', tmp], capture_output=True, timeout=60)
+            if run.returncode:
+                raise Refused('slice_failed', 'FFmpeg could not cut segment ' + name)
+            body = Path(tmp).read_bytes()
+            measured = decode(Path(tmp))
+            if measured['kind'] != 'audio':
+                raise Refused('wrong_media_type', 'Slice is not audio')
+            with target.open('xb') as f:
+                f.write(body)
+            record = {**{k: v for k, v in parent.items() if k not in ('response_headers', 'trace')},
+                      'id': f"{parent['id']}/{name}", 'title': f"{parent['title']} ({name})",
+                      'saved_path': str(target.resolve()), 'sha256': hashlib.sha256(body).hexdigest(),
+                      'bytes': len(body), 'verification': measured, 'hash_source': 'local_only',
+                      'derived_from': {'saved_path': parent.get('saved_path'), 'sha256': parent.get('sha256'),
+                                       'segment': name, 'start_ms': start, 'duration_ms': length,
+                                       'operation': 'ffmpeg cut to 24-bit WAV with a 4 ms fade-out'},
+                      'sliced_utc': utc(), 'runtime_version': VERSION}
+            with Path(str(target) + '.asset.json').open('x') as f:
+                json.dump(record, f, indent=2); f.write('\n')
+            written.append({'segment': name, 'path': str(target.resolve()), 'sha256': record['sha256'],
+                            'duration_seconds': measured.get('duration_seconds')})
+        finally:
+            Path(tmp).unlink(missing_ok=True)
+    return {'status': 'PASS', 'source': str(source.resolve()), 'license': parent.get('license'),
+            'creator': parent.get('creator'), 'pieces': written}

@@ -27,6 +27,7 @@ Only qualified providers with an observed live search/download/decode are packag
 | Kenney audio packs (CC0, GitHub mirrors) | sfx | [kenney](providers/kenney.md) |
 | SFX Kit (Wyzowl, CC0 video sound effects) | sfx | [sfxkit](providers/sfxkit.md) |
 | Adbertiser SFX (CC0 sound effects for reels) | sfx | [adbertiser](providers/adbertiser.md) |
+| Button Sounds (MIT recorded clicks and toggles) | sfx | [buttonsounds](providers/buttonsounds.md) |
 | Iconify (open-source icon sets) | icons | [iconify](providers/iconify.md) |
 | Fontsource (open-source web fonts) | fonts | [fontsource](providers/fontsource.md) |
 
