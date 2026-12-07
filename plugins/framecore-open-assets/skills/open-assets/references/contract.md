@@ -70,6 +70,8 @@ JSON with `status`, `error`, `message`, request `trace` and `next_action`. The c
 - Files and decoding: `hash_mismatch`, `size_mismatch`, `wrong_media_type`, `decoder_missing`,
   `unsupported_media`, `not_media`, `decode_failed`, `pixel_limit`, `archive_limit`, `archive_crc`,
   `unsupported_archive`, `unsafe_svg`, `svg_limit`, `font_limit`.
+- Slicing (`runtime.py slice`): `missing_source`, `not_a_sprite`, `invalid_segment`, `slice_failed`
+  (plus `hash_mismatch`, `output_exists`, `package_output` and `decoder_missing` above).
 - Envelope: `invalid_envelope` (the envelope did not match the schema and was not written).
 - Anything else at the CLI boundary: `invalid_input_or_response`.
 

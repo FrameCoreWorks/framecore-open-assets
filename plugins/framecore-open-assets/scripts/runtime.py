@@ -14,7 +14,7 @@ import tempfile
 import urllib.parse
 import urllib.request
 
-from core import ROOT, REGISTRY, VERSION, Refused, Client, download, utc
+from core import ROOT, REGISTRY, VERSION, Refused, Client, download, slice_sprite, utc
 import contract
 
 HOSTS = ('chatgpt_work', 'claude_code', 'claude_apps', 'codex')
@@ -303,7 +303,11 @@ def main(argv=None):
     domains.add_argument('--provider', choices=list(REGISTRY), action='append')
     probe_cmd = sub.add_parser('reach', help='Check which providers this environment can connect to; no HTTP request')
     probe_cmd.add_argument('--provider', choices=list(REGISTRY), action='append')
-    for p in (domains, probe_cmd):
+    slicer = sub.add_parser('slice', help='Cut a downloaded sprite sound into single press/release WAV files; no network')
+    slicer.add_argument('--source', required=True, help='A file downloaded by this runtime, next to its .asset.json')
+    slicer.add_argument('--out-dir', required=True, help='New or empty folder for the pieces')
+    slicer.add_argument('--samples', default='all', help='all, or a comma list such as down1,up1')
+    for p in (domains, probe_cmd, slicer):
         p.set_defaults(envelope_out=None, task_id=None, requester=None, owner=None)
     argv = list(sys.argv[1:] if argv is None else argv)
     args = parser.parse_args(argv)
@@ -338,6 +342,8 @@ def main(argv=None):
                                        for h in ((args.host,) if args.host else HOSTS)}}
             if args.host:
                 output['host'] = args.host
+        elif args.command == 'slice':
+            output = slice_sprite(args.source, args.out_dir, args.samples)
         elif args.command == 'search':
             if not 1 <= args.limit <= 5 or not 1 <= len(args.query.strip()) <= 240:
                 raise Refused('input_limit', 'Use 1-5 results and a query of 1-240 characters')

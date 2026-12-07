@@ -260,4 +260,57 @@ class Checks(unittest.TestCase):
         self.assertFalse((self.root/'result.json').exists())
 
 
+
+class SliceSprite(unittest.TestCase):
+    """0.10.0: cut a downloaded button-sounds/1 sprite into single press/release files (real FFmpeg, no network)."""
+    def setUp(self):
+        import shutil
+        if not (shutil.which('ffmpeg') and shutil.which('ffprobe')):
+            self.skipTest('FFmpeg is required')
+        self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name)
+        import subprocess,hashlib
+        src=self.root/'s.wav'
+        # 3 s sprite: silence, a 1 kHz press at 1.0 s and a 500 Hz release at 1.2 s, then a press at 2.0 s.
+        expr="if(between(t,1,1.19)+between(t,2,2.19),0.5*sin(2*PI*1000*t),if(between(t,1.2,1.99)+between(t,2.2,2.99),0.3*sin(2*PI*500*t),0))"
+        subprocess.run(['ffmpeg','-nostdin','-v','error','-f','lavfi','-i',f"aevalsrc='{expr}':s=48000:d=3",'-ac','2',str(src)],check=True)
+        from providers import buttonsounds
+        item=runtime.search_one(type('C',(),{'policy':core.REGISTRY['buttonsounds']})(),'tonal on','sfx',1)[0]
+        item['variants'][0]['sprite']=buttonsounds.sprite(2)
+        body=src.read_bytes()
+        record={**item,'selected_variant':item['variants'][0],'saved_path':str(src),'sha256':hashlib.sha256(body).hexdigest(),
+                'bytes':len(body),'response_headers':{},'trace':[]}
+        Path(str(src)+'.asset.json').write_text(json.dumps(record))
+        self.src=src
+    def tearDown(self):
+        self.tmp.cleanup()
+    def peak(self,path):
+        import subprocess,re
+        out=subprocess.run(['ffmpeg','-nostdin','-i',str(path),'-af','volumedetect','-f','null','-'],capture_output=True,text=True).stderr
+        return float(re.search(r'max_volume: (-?[\d.]+) dB',out)[1])
+    def test_slices_every_segment_with_audible_content_and_inherited_licence(self):
+        out=core.slice_sprite(self.src,self.root/'pieces')
+        self.assertEqual([p['segment'] for p in out['pieces']],['down1','down2','up1','up2'])
+        for p in out['pieces']:
+            side=json.loads(Path(p['path']+'.asset.json').read_text())
+            self.assertEqual((side['license'],side['creator']),('MIT','Josh W. Comeau'))
+            self.assertEqual(side['derived_from']['segment'],p['segment'])
+            self.assertGreater(self.peak(p['path']),-20,'a cut segment must contain the sample, not silence')
+            self.assertAlmostEqual(float(p['duration_seconds']),side['derived_from']['duration_ms']/1000,delta=0.01)
+        down=json.loads(Path(out['pieces'][0]['path']+'.asset.json').read_text())
+        self.assertEqual((down['derived_from']['start_ms'],down['derived_from']['duration_ms']),(1000,190))
+    def test_refuses_overwrite_unknown_segment_tampered_source_and_non_sprites(self):
+        core.slice_sprite(self.src,self.root/'p',samples='down1')
+        with self.assertRaises(core.Refused) as e:core.slice_sprite(self.src,self.root/'p',samples='down1')
+        self.assertEqual(e.exception.kind,'output_exists')
+        with self.assertRaises(core.Refused) as e:core.slice_sprite(self.src,self.root/'q',samples='down9')
+        self.assertEqual(e.exception.kind,'invalid_segment')
+        side=Path(str(self.src)+'.asset.json');rec=json.loads(side.read_text())
+        rec['selected_variant'].pop('sprite');side.write_text(json.dumps(rec))
+        with self.assertRaises(core.Refused) as e:core.slice_sprite(self.src,self.root/'r')
+        self.assertEqual(e.exception.kind,'not_a_sprite')
+        rec['selected_variant']['sprite']={'layout':'button-sounds/1','down_ms':[[1000,190]],'up_ms':[[1200,790]]}
+        rec['sha256']='0'*64;side.write_text(json.dumps(rec))
+        with self.assertRaises(core.Refused) as e:core.slice_sprite(self.src,self.root/'s')
+        self.assertEqual(e.exception.kind,'hash_mismatch')
+
 if __name__=='__main__':unittest.main()

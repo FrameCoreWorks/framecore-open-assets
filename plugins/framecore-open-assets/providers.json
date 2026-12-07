@@ -456,5 +456,22 @@
     "reference": "skills/open-assets/references/providers/adbertiser.md",
     "smoke_query": "riser",
     "smoke_category": "sfx"
+  },
+  "buttonsounds": {
+    "name": "Button Sounds (MIT recorded clicks and toggles)",
+    "policy": "documented",
+    "reason": "",
+    "module": "buttonsounds",
+    "categories": [
+      "sfx"
+    ],
+    "allowed_domains": [
+      "raw.githubusercontent.com"
+    ],
+    "min_interval_seconds": 1,
+    "sources_read": "2026-12-07",
+    "reference": "skills/open-assets/references/providers/buttonsounds.md",
+    "smoke_query": "keyboard",
+    "smoke_category": "sfx"
   }
 }

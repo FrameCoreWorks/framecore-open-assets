@@ -1,5 +1,9 @@
 # Validation
 
+## 0.10.0 source (2026-12-07)
+
+New provider `buttonsounds` (Button Sounds by Josh W. Comeau, 55 MIT sprites from the pinned `raw.githubusercontent.com` tree) and the `slice` command. Live in a Claude Code cloud session on 2026-12-07: "keyboard typing" search and verify (WAV, asus-kbd-hard, 5.6 s) and "toggle switch" search and download (MP3, guitar-toggle-off, 7.0 s), both fully decoded, MIT, eligible; `slice` cut both into audible pieces (press 0.19 s, release 0.79 s, peaks -4 to -20 dBFS). `tools/check.py` passes. ChatGPT Work, Codex and Claude apps: NOT_RUN.
+
 ## 0.9.1 source (2026-11-29)
 
 Documentation and CI only; no provider or runtime behaviour changed. `tools/check.py` and `claude plugin validate --strict` (Claude Code 2.1.332, plugin and marketplace) pass in the Claude cloud sandbox. No live search was needed. ChatGPT Work, Codex and Claude apps: NOT_RUN.

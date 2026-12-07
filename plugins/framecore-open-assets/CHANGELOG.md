@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.0, 2026-12-07
+
+Trigger: owner request 2026-12-07 ("Tak, dopisz to do Opena") to add Josh W. Comeau's Button Sounds as a sound-effect source.
+
+- New provider `buttonsounds`: 55 recorded clicks and toggles (keyboards, mice, gamepads, switches, latches; two synthesised) from `joshwcomeau/button-sounds`, MIT, pinned to commit `0bd72bd` (npm 1.0.2). The names, categories and pair counts are embedded, so a search makes no request; WAV (48 kHz) and MP3 (192 kbps) variants come from `raw.githubusercontent.com`. Every record names the author and carries the copyright notice to keep with shipped files. No audio is added to the repository.
+- Each upstream file is a sprite (1000 ms silence, then press samples every second and release samples 200 ms later); variants record the layout in `sprite`. New command `runtime.py slice` cuts a downloaded sprite into single 24-bit WAV pieces, each decoded, hashed and given its own sidecar with the inherited licence and a `derived_from` record. No network; never overwrites; refuses a file whose bytes differ from its sidecar.
+- 26 providers, 40 provider/category paths. No new network host.
+- Checks: `tools/check.py` passes; new provider and slicing tests (real FFmpeg on a generated sprite). Live search, verify, download and slice in Claude Code cloud. ChatGPT Work, Codex and Claude apps: NOT_RUN.
+
 ## 0.9.1, 2026-11-29
 
 Trigger: two independent audits of the five FrameCore Works repositories (2026-11-29), each finding checked at the source first.

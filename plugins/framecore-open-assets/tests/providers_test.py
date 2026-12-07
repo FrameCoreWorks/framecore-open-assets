@@ -217,6 +217,30 @@ class Policies(unittest.TestCase):
         item=runtime.search_one(c,'whoosh','sfx',1)[0]
         self.assertTrue(any(w.startswith('Sync point') for w in item['warnings']))
 
+    def test_buttonsounds_searches_the_embedded_index_with_mit_credit_and_sprite_layout(self):
+        from providers import buttonsounds as bs
+        self.assertEqual(len(bs.SOUNDS),55)
+        self.assertEqual(len({s[0] for s in bs.SOUNDS}),55)
+        self.assertTrue(all(4<=s[1]<=8 for s in bs.SOUNDS))
+        c=Mock();c.policy=core.REGISTRY['buttonsounds']
+        items=runtime.search_one(c,'mechanical keyboard space','sfx',5)
+        self.assertTrue(items and all(i['id'] in {s[0] for s in bs.SOUNDS if s[2]=='keyboard'} for i in items))
+        self.assertIn(items[0]['id'],{'asus-kbd-space','halo-space','hi75-space','uhk-space'})
+        first=items[0]
+        self.assertEqual((first['license'],first['rights_status'],first['creator']),('MIT','eligible','Josh W. Comeau'))
+        self.assertTrue(any('Copyright (c) 2026-present Josh Comeau' in w for w in first['warnings']))
+        wav,mp3=first['variants']
+        self.assertTrue(wav['url'].endswith('.wav') and mp3['url'].endswith('.mp3'))
+        for v in first['variants']:
+            self.assertIn(bs.PIN,v['url'],'URLs are pinned to the reviewed commit')
+        lay=wav['sprite'];n=dict((s[0],s[1]) for s in bs.SOUNDS)[first['id']]
+        self.assertEqual((lay['layout'],lay['pairs'],len(lay['down_ms']),len(lay['up_ms'])),('button-sounds/1',n,n,n))
+        self.assertEqual((lay['down_ms'][0],lay['up_ms'][0],lay['down_ms'][-1][0]),([1000,190],[1200,790],n*1000))
+        self.assertEqual(runtime.search_one(c,'mouse','sfx',5)[0]['id'] in {'asus-mouse','ergo-mx','mx-master-3','rival-3','rival-3-middle'},True)
+        self.assertTrue(any('Synthesised' in w for w in runtime.search_one(c,'synth on','sfx',1)[0]['warnings']))
+        self.assertEqual(runtime.search_one(c,'dragon','sfx',5),[])
+        c.get.assert_not_called();c.json.assert_not_called()
+
     # 0.8.0: icons and fonts (owner decision 2026-11-12). Fixtures are trimmed live responses; no network.
     def test_software_licences_are_accepted_only_with_an_author_and_gpl_nc_stay_blocked(self):
         self.assertEqual(core.license_policy('MIT'),('MIT','eligible'))
