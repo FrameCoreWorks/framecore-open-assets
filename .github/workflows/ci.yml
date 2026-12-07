@@ -21,6 +21,8 @@ jobs:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: requirements-dev.txt
+      - name: Install FFmpeg (audio decode and slicing tests)
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg
       - name: Install test dependencies
         run: python -m pip install -r requirements-dev.txt
       - name: Claude plugin and marketplace manifests validate (Claude Code CLI, no account needed)
