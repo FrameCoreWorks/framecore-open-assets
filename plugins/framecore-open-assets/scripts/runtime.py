@@ -18,6 +18,9 @@ from core import ROOT, REGISTRY, VERSION, Refused, Client, download, slice_sprit
 import contract
 
 HOSTS = ('chatgpt_work', 'claude_code', 'claude_apps', 'codex')
+NEXT_ACTION = ('Do not repeat this request. If the user named this provider, report the failure and ask before switching. '
+               'If you chose it, continue with another documented provider of the same category and tell the user which '
+               'one failed. Ask before changing the licence terms, the media type or the route.')
 WORKAROUNDS = ('Do not retry. Tell the user in one or two sentences that this environment blocks the provider, then offer: '
                'allow the hosts printed by `runtime.py domains` in the host\'s network settings; run the task on a '
                'computer with open internet; or continue with the user\'s own files or assets made in code.')
@@ -410,7 +413,7 @@ def main(argv=None):
         error = {'status': 'FAIL', 'error': getattr(exc, 'kind', 'invalid_input_or_response'),
                  'message': str(exc), 'trace': [e for c in clients for e in c.trace],
                  'next_action': WORKAROUNDS if getattr(exc, 'kind', '') == 'network_blocked'
-                 else 'Report this failure and ask before switching provider or route.'}
+                 else NEXT_ACTION}
         print(json.dumps(error, indent=2))
         code = 2
     if args.envelope_out and envelope_ok:

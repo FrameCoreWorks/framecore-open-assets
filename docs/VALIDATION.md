@@ -1,5 +1,9 @@
 # Validation
 
+## 0.12.0 source (2026-12-22)
+
+Live in a Claude Code cloud session on 2026-12-22, all 29 registry entries with their smoke query: 24 returned licensed results; `commons` answered 429, `finna` a Cloudflare challenge, `smk` and `incompetech` reset the connection, `nasasvs` is on hold. After the change: `loc` "lighthouse coast", "coffee shop" (Highsmith) and "Billie Holiday portrait" (Gottlieb) each returned three eligible photographs; one lighthouse photograph was verified and decoded (3291 x 2580, 0.7 MB). A second `commons` search sent no request. `nps` thunderstorm verified (MP3, 36.9 MB, 25.6 min), above the earlier 32 MiB limit. Three plugin jobs in Claude Code with Opus 5.6: a lighthouse photograph for a poster was found and saved after Commons refused (before the change the same request ended without a file); a named Commons request stopped and asked; a modern café video was reported as a gap with one Commons call instead of three. ChatGPT Work, Codex and Claude apps: NOT_RUN.
+
 ## 0.11.0 source (2026-12-22)
 
 New providers `usc`, `nps` and `vcsl`. Live in a Claude Code cloud session on 2026-12-22: "door slam" (MP3, 22.6 s), "elk bugle" (MP3, 10.9 s) and "snare hit" (WAV, 0.9 s) searched, verified and fully decoded. A live search of every earlier provider the same day: `nasasvs` broken (site moved, now on hold); `commons` answered 429, `finna` a Cloudflare challenge, `smk` reset the connection and `jukebox` timed out from this cloud container (not retried, not changed; behaviour elsewhere unknown); the others returned results. ChatGPT Work, Codex and Claude apps: NOT_RUN.
