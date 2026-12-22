@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.11.0, 2026-12-22
+
+Trigger: owner request 2026-12-22 to check Open Assets and add more sound sources.
+
+- New provider `usc`: the USC sound-effect libraries on the Internet Archive (180 items labelled CC0; Hollywood effects from the 1930s to the 1980s). Each result is one recording with MP3, FLAC and WAV.
+- New provider `nps`: 312 public-domain field recordings from the Yellowstone and Rocky Mountain sound libraries. New host `www.nps.gov`.
+- New provider `vcsl`: 4,231 CC0 instrument and percussion samples, pinned commit.
+- Fix: with `--provider all`, one failing provider no longer discards every other result; failures are listed in `failed_providers` and in the envelope warnings. A provider named directly still fails the command.
+- Fix: `nasasvs` is on hold. NASA moved the site to `science.nasa.gov/svs/` and removed the API, so every search failed with `unapproved_host`.
+- `cc0-beats` was checked and not added: the repository and its page return 404.
+- Checks: `tools/check.py`; live search, verify and download for the three new providers in Claude Code cloud. ChatGPT Work, Codex and Claude apps: NOT_RUN.
+
 ## 0.10.0, 2026-12-07
 
 Trigger: owner request 2026-12-07 ("Tak, dopisz to do Opena") to add Josh W. Comeau's Button Sounds as a sound-effect source.

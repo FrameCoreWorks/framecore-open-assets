@@ -321,8 +321,8 @@
   },
   "nasasvs": {
     "name": "NASA Scientific Visualization Studio",
-    "policy": "documented",
-    "reason": "",
+    "policy": "hold",
+    "reason": "svs.gsfc.nasa.gov, its API and help page now redirect to science.nasa.gov/svs/ (checked 2026-12-22); the JSON API this adapter used is gone. Use nasa instead.",
     "module": "nasasvs",
     "categories": [
       "photos",
@@ -472,6 +472,61 @@
     "sources_read": "2026-12-07",
     "reference": "skills/open-assets/references/providers/buttonsounds.md",
     "smoke_query": "keyboard",
+    "smoke_category": "sfx"
+  },
+  "usc": {
+    "name": "USC sound-effect libraries (Internet Archive, CC0)",
+    "policy": "documented",
+    "reason": "",
+    "module": "usc",
+    "categories": [
+      "sfx",
+      "audio"
+    ],
+    "allowed_domains": [
+      "archive.org",
+      ".archive.org"
+    ],
+    "min_interval_seconds": 1,
+    "sources_read": "2026-12-22",
+    "reference": "skills/open-assets/references/providers/usc.md",
+    "smoke_query": "door slam",
+    "smoke_category": "sfx"
+  },
+  "nps": {
+    "name": "US National Park Service sound libraries",
+    "policy": "documented",
+    "reason": "",
+    "module": "nps",
+    "categories": [
+      "sfx",
+      "audio"
+    ],
+    "allowed_domains": [
+      "www.nps.gov"
+    ],
+    "min_interval_seconds": 1,
+    "sources_read": "2026-12-22",
+    "reference": "skills/open-assets/references/providers/nps.md",
+    "smoke_query": "elk",
+    "smoke_category": "sfx"
+  },
+  "vcsl": {
+    "name": "VCSL instrument samples (CC0)",
+    "policy": "documented",
+    "reason": "",
+    "module": "vcsl",
+    "categories": [
+      "sfx",
+      "audio"
+    ],
+    "allowed_domains": [
+      "raw.githubusercontent.com"
+    ],
+    "min_interval_seconds": 1,
+    "sources_read": "2026-12-22",
+    "reference": "skills/open-assets/references/providers/vcsl.md",
+    "smoke_query": "snare hit",
     "smoke_category": "sfx"
   }
 }
