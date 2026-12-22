@@ -27,7 +27,7 @@ Do not commit assets downloaded during tests, credentials, signed readiness reco
 
 ## Release checklist
 
-1. Work on a branch and describe the intended change; it reaches `main` through a pull request merged on green CI, with no force push (owner rule 2026-11-18).
+1. Work on a branch and describe the intended change; it reaches `main` through a pull request merged on green CI, with no force push (owner rule 2026-11-18). Never delete a branch by hand: GitHub deletes a merged branch automatically. Participation follows the [code of conduct](CODE_OF_CONDUCT.md).
 2. Bump all three plugin manifests, `scripts/core.py`'s version, the standalone marketplace version and package-test expectations together. Preserve all plugin-level default prompts unless their change is requested.
 3. Update the plugin changelog, relevant documentation and meaningful regression tests.
 4. Run `python3 tools/check.py` and build the single-plugin ZIP. Review the diff and archive inventory.
