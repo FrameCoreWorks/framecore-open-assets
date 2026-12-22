@@ -17,7 +17,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-VERSION = '0.10.0'
+VERSION = '0.11.0'
 ROOT = Path(__file__).resolve().parents[1]
 CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/'
 PDM = 'https://creativecommons.org/publicdomain/mark/1.0/'
@@ -294,6 +294,21 @@ def asset(provider, id, title, creator, source, variants, license_url, category,
             'variants': [v for v in variants if v.get('url')], 'warnings': warnings,
             'attribution': f'{clean(title)} — {clean(creator) or provider}. {source}. {license_name}: {license_url}',
             'retrieved_utc': utc()}
+
+
+def match_words(text):
+    text = re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', str(text))
+    return [w for w in re.split(r'[^a-z0-9#]+', text.lower()) if w]
+
+
+def query_terms(query):
+    return list(dict.fromkeys(match_words(query)))
+
+
+def match_score(terms, *texts):
+    """How many query words start a word in the texts: "door" finds "Doors", "rain" does not find "train"."""
+    found = [w for text in texts for w in match_words(text)]
+    return sum(1 for t in terms if any(w.startswith(t) for w in found))
 
 
 def variant(url, label='', **extra):

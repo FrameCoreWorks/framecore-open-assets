@@ -237,6 +237,8 @@ def envelope(args, argv, code, output, error=None):
                                                       role='signed_search_results', derived_from=[], sidecar=None, hash_source='local_only'))
         result['verification_evidence'].append({'check': 'result signed with the local provenance key', 'result': 'pass',
                                                 'scope': 'search file', 'detail': None})
+        result['warnings'] += [f"Provider {f['provider']} failed ({f['error']}) and returned nothing"
+                               for f in output['payload'].get('failed_providers', [])]
         result['unexecuted_checks'] += [{'check': 'download and decode', 'reason': 'search only lists candidates'},
                                         {'check': 'rights review of each candidate', 'reason': 'done by the person before download'}]
     else:
@@ -351,13 +353,24 @@ def main(argv=None):
                 raise Refused('output_exists', 'Choose a new result file before making network calls')
             selected = [args.provider] if args.provider != 'all' else [p for p, row in REGISTRY.items()
                         if row['policy'] == 'documented' and args.category in row['categories']]
-            items = []
+            items, failed = [], []
             for provider in selected:
-                client = Client(provider, args.state, args.host, args.model, args.fresh)
-                clients.append(client)
-                items.extend(search_one(client, args.query, args.category, args.limit))
+                try:
+                    client = Client(provider, args.state, args.host, args.model, args.fresh)
+                    clients.append(client)
+                    items.extend(search_one(client, args.query, args.category, args.limit))
+                except Exception as exc:
+                    # One provider asked by name fails the command. In a search of all of them it is
+                    # reported and the others still answer; nothing is retried or substituted.
+                    if args.provider != 'all':
+                        raise
+                    failed.append({'provider': provider, 'error': getattr(exc, 'kind', 'invalid_input_or_response'),
+                                   'message': str(exc)})
+                    last = exc
+            if selected and len(failed) == len(selected):
+                raise last
             payload = {'utc': utc(), 'fingerprint': fingerprint(), 'host': args.host,
-                       'query': args.query, 'category': args.category, 'items': items,
+                       'query': args.query, 'category': args.category, 'items': items, 'failed_providers': failed,
                        'trace': [event for c in clients for event in c.trace]}
             output = seal(payload, args.state)
             save_new(args.out, output)

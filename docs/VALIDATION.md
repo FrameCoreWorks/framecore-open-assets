@@ -1,5 +1,9 @@
 # Validation
 
+## 0.11.0 source (2026-12-22)
+
+New providers `usc`, `nps` and `vcsl`. Live in a Claude Code cloud session on 2026-12-22: "door slam" (MP3, 22.6 s), "elk bugle" (MP3, 10.9 s) and "snare hit" (WAV, 0.9 s) searched, verified and fully decoded. A live search of every earlier provider the same day: `nasasvs` broken (site moved, now on hold); `commons` answered 429, `finna` a Cloudflare challenge, `smk` reset the connection and `jukebox` timed out from this cloud container (not retried, not changed; behaviour elsewhere unknown); the others returned results. ChatGPT Work, Codex and Claude apps: NOT_RUN.
+
 ## 0.10.0 source (2026-12-07)
 
 New provider `buttonsounds` (Button Sounds by Josh W. Comeau, 55 MIT sprites from the pinned `raw.githubusercontent.com` tree) and the `slice` command. Live in a Claude Code cloud session on 2026-12-07: "keyboard typing" search and verify (WAV, asus-kbd-hard, 5.6 s) and "toggle switch" search and download (MP3, guitar-toggle-off, 7.0 s), both fully decoded, MIT, eligible; `slice` cut both into audible pieces (press 0.19 s, release 0.79 s, peaks -4 to -20 dBFS). `tools/check.py` passes. ChatGPT Work, Codex and Claude apps: NOT_RUN.

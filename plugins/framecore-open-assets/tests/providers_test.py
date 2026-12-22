@@ -314,4 +314,62 @@ class Policies(unittest.TestCase):
                 core.download(c,item,Path(root)/'home.svg')
             self.assertEqual(error.exception.kind,'wrong_media_type')
 
+class SoundSources011(unittest.TestCase):
+    """0.11.0: USC, National Park Service and VCSL; no network."""
+
+    def test_usc_lists_single_sounds_ranked_by_name_with_small_mp3_first(self):
+        module=importlib.import_module('providers.usc')
+        files=[{'name':'G31-01-Rattle.wav','format':'WAVE','size':'10'},
+               {'name':'G31-05-Wooden Door Slam.wav','format':'WAVE','size':'30'},
+               {'name':'G31-05-Wooden Door Slam.mp3','format':'VBR MP3','size':'10'},
+               {'name':'SWISH/huge door slam.wav','format':'WAVE','size':str(core.MAX_FILE+1)}]
+        c=Mock();c.json.side_effect=[{'response':{'docs':[{'identifier':'GOLD_TAPE_31_Doors','title':'GOLD TAPE: 31 Doors'}]}},
+                                    {'metadata':{'licenseurl':core.CC0,'title':'GOLD TAPE: 31 Doors'},'files':files}]
+        items=module.search(c,'door slam','sfx',1)
+        self.assertEqual(items[0]['id'],'GOLD_TAPE_31_Doors/G31-05-Wooden Door Slam')
+        self.assertEqual([v['label'] for v in items[0]['variants']],['mp3','wav'])
+        self.assertEqual(items[0]['rights_status'],'eligible')
+        self.assertIn('fl%5B%5D=identifier&fl%5B%5D=title',c.json.call_args_list[0].args[0])
+
+    def test_usc_skips_an_item_without_an_open_licence(self):
+        module=importlib.import_module('providers.usc')
+        c=Mock();c.json.side_effect=[{'response':{'docs':[{'identifier':'x','title':'Doors'}]}},
+                                    {'metadata':{},'files':[{'name':'door.mp3','format':'VBR MP3','size':'1'}]}]
+        self.assertEqual(module.search(c,'door','sfx',3),[])
+
+    def test_embedded_indexes_search_without_requests_and_stay_on_reviewed_hosts(self):
+        for name,query,words in [('nps','elk bugle','Elk'),('vcsl','snare hit','Snare')]:
+            c=Mock();c.policy=core.REGISTRY[name]
+            items=runtime.search_one(c,query,'sfx',3)  # search_one validates every variant host
+            self.assertEqual(len(items),3)
+            self.assertIn(words,items[0]['title'])
+            self.assertEqual(items[0]['rights_status'],'eligible')
+            self.assertFalse(c.method_calls)
+
+    def test_match_is_by_word_start(self):
+        self.assertEqual(core.match_score(['door'],'Doors'),1)
+        self.assertEqual(core.match_score(['rain'],'Trains'),0)
+
+    def _all(self,outcome):
+        with tempfile.TemporaryDirectory() as root:
+            out=Path(root)/'r.json'
+            def fake(client,query,category,limit):
+                return outcome(client.provider)
+            with patch('runtime.search_one',side_effect=fake),patch('builtins.print'):
+                code=runtime.main(['--state',str(Path(root)/'s'),'search','--host','claude_code','--model','test',
+                                   '--provider','all','--category','sfx','--query','door','--out',str(out)])
+            return code,json.loads(out.read_text())['payload'] if out.exists() else None
+
+    def test_search_of_all_providers_reports_failures_and_keeps_the_rest(self):
+        def outcome(name):
+            if name=='sfxmint': raise core.Refused('rate_limited','HTTP 429; stop this provider')
+            return []
+        code,payload=self._all(outcome)
+        self.assertEqual(code,0)
+        self.assertEqual([f['provider'] for f in payload['failed_providers']],['sfxmint'])
+
+    def test_search_of_all_providers_fails_when_every_provider_fails(self):
+        def outcome(name): raise core.Refused('network_blocked','blocked')
+        self.assertEqual(self._all(outcome),(2,None))
+
 if __name__=='__main__':unittest.main()
