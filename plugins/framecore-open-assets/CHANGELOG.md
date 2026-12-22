@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.12.0, 2026-12-22
+
+Trigger: owner request 2026-12-22 to evaluate Open Assets. A live check of all 29 sources and six ordinary asset jobs showed one job that ended without a file: Wikimedia Commons answered 429 to a cloud address, was asked three times and the job stopped with a question.
+
+- `loc` also searches the Carol M. Highsmith Archive: tens of thousands of modern, mostly colour photographs of the United States that the photographer placed in the public domain, up to about 6600 px, with the credit line the Library asks for. Only items by Highsmith with the exact "No known restrictions on publication." advisory pass; artworks in the picture carry a warning. Results of both collections are ordered by how well the title matches. No new host.
+- After a 429 or a challenge a provider is left alone for 15 minutes (longer when Retry-After asks for it). Calls in that time return the same error without a request.
+- When the assistant, not the user, chose a provider that refuses, it now goes on with another documented provider of the same category and says which one refused. It still asks when the user named the provider, or when licence terms or media type would change.
+- `archive` lists the files of an item that match the query first; before, only the first eight by name were offered.
+- The file limit is 64 MiB instead of 32 MiB; the National Park Service thunderstorms (37 to 42 MB) were refused before.
+- The plugin README no longer says twenty providers.
+- Checks: `tools/check.py`; live search and verify in Claude Code cloud (lighthouse photo 3291 x 2580, storm MP3 37 MB). Commons, Finna, SMK and Incompetech refuse this cloud address; from a home connection NOT_RUN. ChatGPT Work, Codex and Claude apps: NOT_RUN.
+
 ## 0.11.0, 2026-12-22
 
 Trigger: owner request 2026-12-22 to check Open Assets and add more sound sources.

@@ -17,11 +17,12 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-VERSION = '0.11.0'
+VERSION = '0.12.0'
 ROOT = Path(__file__).resolve().parents[1]
 CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/'
 PDM = 'https://creativecommons.org/publicdomain/mark/1.0/'
-MAX_FILE = 32 * 1024 * 1024
+MAX_FILE = 64 * 1024 * 1024
+COOLDOWN = 15 * 60  # seconds a provider is left alone after a 429 or a challenge
 REGISTRY = json.loads((ROOT / 'providers.json').read_text())
 PROXY_DENIAL = re.compile(r'Tunnel connection failed: 40[37]')
 
@@ -132,6 +133,22 @@ class Client:
             finally:
                 os.close(fd)
 
+    def paused(self):
+        """Refuse without a request while this provider's pause lasts (see `pause`)."""
+        try:
+            row = json.loads((self.state / (self.provider + '.pause')).read_text())
+            left, kind = float(row['until']) - time.time(), str(row['kind'])
+        except (OSError, ValueError, KeyError, TypeError):
+            return
+        if left > 0:
+            raise Refused(kind, f'{self.provider} refused this address earlier and is left alone for {int(left // 60) + 1} '
+                                'more min; no request was sent. Use another provider of the same category')
+
+    def pause(self, kind, headers):
+        after = str(headers.get('retry-after', ''))
+        wait = max(COOLDOWN, min(int(after), 86400) if after.isdigit() else 0)
+        (self.state / (self.provider + '.pause')).write_text(json.dumps({'until': time.time() + wait, 'kind': kind}))
+
     def get(self, url, hypothesis, cap=8 * 1024 * 1024, accept='application/json'):
         url = validate_url(https(url), self.policy['allowed_domains'])
         if not hypothesis:
@@ -153,6 +170,7 @@ class Client:
                     return cached['body'].encode(), cached['headers']
             except (ValueError, KeyError):
                 cached = None
+        self.paused()
         # No cookies, browser headers, credentials, proxy rotation or hidden retries.
         owner = self
         class Redirect(urllib.request.HTTPRedirectHandler):
@@ -217,6 +235,8 @@ class Client:
                     return body, h
         except Refused as exc:
             event['error'] = exc.kind
+            if exc.kind in ('rate_limited', 'cloudflare_challenge'):
+                self.pause(exc.kind, event.get('headers', {}))
             raise
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             event['error'] = type(exc).__name__

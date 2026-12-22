@@ -145,5 +145,60 @@ class Network(unittest.TestCase):
         self.assertNotIn('advice', result)
 
 
+
+class CoolingDown(unittest.TestCase):
+    """A provider that answered 429 or a challenge is not asked again until the pause ends."""
+    def client(self, root):
+        return core.Client('commons', root, 'claude_code', 'test')
+
+    def answer(self, status, headers):
+        class Response(io.BytesIO):
+            pass
+        r = Response(b'{}')
+        r.status, r.headers, r.url = status, headers, 'https://commons.wikimedia.org/x'
+        return r
+
+    def ask(self, root, status, headers=None, path='x'):
+        with patch('urllib.request.OpenerDirector.open', return_value=self.answer(status, headers or {})) as opened, \
+                patch('time.sleep'), contextlib.redirect_stderr(io.StringIO()):
+            try:
+                self.client(root).get('https://commons.wikimedia.org/' + path, 'test')
+                return 'ok', '', opened.call_count
+            except core.Refused as exc:
+                return exc.kind, str(exc), opened.call_count
+
+    def test_a_rate_limited_provider_is_not_contacted_again_during_the_pause(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.assertEqual(self.ask(root, 429, {'Retry-After': '1'})[0], 'rate_limited')
+            kind, message, calls = self.ask(root, 200, path='y')
+            self.assertEqual((kind, calls), ('rate_limited', 0))
+            self.assertIn('another provider', message)
+            with patch('time.time', return_value=core.time.time() + core.COOLDOWN + 5):
+                self.assertEqual(self.ask(root, 200, path='y')[0], 'ok')
+
+    def test_a_longer_retry_after_is_respected(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.ask(root, 429, {'Retry-After': str(core.COOLDOWN * 3)})
+            with patch('time.time', return_value=core.time.time() + core.COOLDOWN + 5):
+                self.assertEqual(self.ask(root, 200, path='y')[2], 0)
+
+    def test_a_challenge_pauses_and_a_missing_file_does_not(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.assertEqual(self.ask(root, 403, {'cf-mitigated': 'challenge'})[0], 'cloudflare_challenge')
+            self.assertEqual(self.ask(root, 200, path='y')[2], 0)
+        with tempfile.TemporaryDirectory() as root:
+            self.assertEqual(self.ask(root, 404)[0], 'http_error')
+            self.assertEqual(self.ask(root, 200, path='y')[0], 'ok')
+
+    def test_an_unreadable_pause_file_does_not_block(self):
+        with tempfile.TemporaryDirectory() as root:
+            (Path(root) / 'commons.pause').write_text('broken')
+            self.assertEqual(self.ask(root, 200)[0], 'ok')
+
+    def test_failure_advice_separates_a_named_provider_from_a_chosen_one(self):
+        self.assertIn('If the user named this provider', runtime.NEXT_ACTION)
+        self.assertIn('same category', runtime.NEXT_ACTION)
+
+
 if __name__ == '__main__':
     unittest.main()

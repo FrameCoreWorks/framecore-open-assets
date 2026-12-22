@@ -86,18 +86,21 @@ python3 <runtime> search --host chatgpt_work --model <actual-model> --provider m
 
 Categories: `photos`, `graphics`, `audio`, `music`, `sfx`, `video`, `icons`, `fonts`. Query terms do not prove semantic
 fit: an artwork reproduction is not lifestyle stock; narrated literature is not music; a texture is
-not an illustration. Music is Commons, Incompetech (one composer, CC BY 4.0 with required credit), the Internet Archive (whitelisted collections; the licence label is declared by the uploader), the National Jukebox (before 1923, US only, review gate) and Oculus/UI SFX sets. Every music record carries a platform warning: YouTube, TikTok, Instagram, Facebook and Pinterest detect music and can mute the film or file a Content ID claim even under CC BY or public domain (Kevin MacLeod's CC BY 4.0 "Pixelland" was muted on Pinterest, owner report 2026-11-13), so tell the user before the track goes into a published film; field recordings come from the Internet Archive (radio aporee), wildlife, water and weather from the US National Park Service (`nps`, public domain, credit the service), vintage Hollywood effects (doors, crowds, vehicles, swooshes, weather) from the USC libraries (`usc`, CC0, expect hiss), single instrument notes and percussion hits from VCSL (`vcsl`, CC0), interface sounds from Meta Open Sound and UI SFX, short impacts, glitches, clicks, sci-fi and foley cues from Kenney (`kenney`, CC0), and reel sound design (whooshes, risers, cinematic hits, booms, typing, glitches, pops, transitions) from SFX Kit (`sfxkit`, CC0, with sync points) and Adbertiser SFX (`adbertiser`, CC0), and recorded button clicks and toggles (keyboards, mice, gamepads, switches) from Button Sounds (`buttonsounds`, MIT: keep the copyright notice with shipped files; each file holds several press and release samples, and `runtime.py slice` cuts them into single files). Contemporary stock footage remains a gap. Explain those gaps.
+not an illustration. Music is Commons, Incompetech (one composer, CC BY 4.0 with required credit), the Internet Archive (whitelisted collections; the licence label is declared by the uploader), the National Jukebox (before 1923, US only, review gate) and Oculus/UI SFX sets. Every music record carries a platform warning: YouTube, TikTok, Instagram, Facebook and Pinterest detect music and can mute the film or file a Content ID claim even under CC BY or public domain (Kevin MacLeod's CC BY 4.0 "Pixelland" was muted on Pinterest, owner report 2026-11-13), so tell the user before the track goes into a published film; field recordings come from the Internet Archive (radio aporee), wildlife, water and weather from the US National Park Service (`nps`, public domain, credit the service), vintage Hollywood effects (doors, crowds, vehicles, swooshes, weather) from the USC libraries (`usc`, CC0, expect hiss), single instrument notes and percussion hits from VCSL (`vcsl`, CC0), interface sounds from Meta Open Sound and UI SFX, short impacts, glitches, clicks, sci-fi and foley cues from Kenney (`kenney`, CC0), and reel sound design (whooshes, risers, cinematic hits, booms, typing, glitches, pops, transitions) from SFX Kit (`sfxkit`, CC0, with sync points) and Adbertiser SFX (`adbertiser`, CC0), and recorded button clicks and toggles (keyboards, mice, gamepads, switches) from Button Sounds (`buttonsounds`, MIT: keep the copyright notice with shipped files; each file holds several press and release samples, and `runtime.py slice` cuts them into single files). Modern photographs of places, streets, landscapes, buildings and interiors in the United States come from the Carol M. Highsmith Archive (`loc`, public domain, about 6600 px, credit line supplied). Contemporary stock footage remains a gap. Explain those gaps.
 
 Use one provider or explicitly select `--provider all` for a federated search across documented
 providers supporting that category. This is an up-front selection, not an automatic failure fallback.
-If a provider selected by name fails, stop, describe the failure and ask whether to stop or try a named
-permitted alternative. With `all`, a failed provider is listed in `failed_providers` while the others
-answer; tell the user which ones failed and do not retry them. Never silently change provider, media type or generation route. Save result
+If a provider the user named fails, stop, describe the failure and ask whether to stop or try a named
+permitted alternative. If you chose the provider yourself, do not stop the job: go on with the next
+documented provider of the same category and tell the user which one refused. Commons, Finna, SMK and
+Incompetech often refuse cloud addresses; that says nothing about the user's own computer. With `all`, a failed provider is listed in `failed_providers` while the others
+answer; tell the user which ones failed and do not retry them. Never change provider silently, and ask before changing the licence terms, media type or generation route. Save result
 JSON outside the plugin; it is signed to prevent altered rights/URLs being used for downloads.
 
 Every network request prints its hypothesis before execution and records UTC, status, MIME,
 Cloudflare indicators and redirect paths. Requests are serial and paced; JSON cache follows response
-headers. Automatic retries are zero. On 401/403, challenges or 429, stop this provider. On a transient
+headers. Automatic retries are zero. On 401/403, challenges or 429, stop this provider; after a 429 or a
+challenge the runtime leaves it alone for at least 15 minutes and refuses further calls without sending them. On a transient
 server/transport error, at most one new attempt after explaining the changed hypothesis and respecting
 Retry-After; do not repeat the same failing route in a loop. See [the contract](references/contract.md).
 
@@ -135,7 +138,7 @@ NASA, LibriVox or SA example without approving production reuse. Keep `technical
 its sidecar, segregate the file from production assets and report unresolved rights. Never use this
 option to satisfy a commercial sourcing request or to circumvent a blocked licence.
 
-Default cap: 32 MiB per file, 60 seconds per response, 25-second socket timeout, five redirects and
+Default cap: 64 MiB per file, 60 seconds per response, 25-second socket timeout, five redirects and
 30 requests per provider per command. Choose an advertised smaller rendition when needed. The
 downloader refuses existing files, checks supplied hashes/byte counts, decodes media and writes
 `<output>.asset.json` with provenance. ZIPs are inspected without extraction. SFXMint is synthetic/AI

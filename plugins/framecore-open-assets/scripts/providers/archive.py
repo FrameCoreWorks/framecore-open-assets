@@ -6,7 +6,7 @@ and the licence URL must still pass `license_policy` (CC0, PDM, CC BY, CC BY-SA)
 """
 import urllib.parse
 
-from core import asset, variant, endpoint, license_policy, MAX_FILE, clean
+from core import asset, variant, endpoint, license_policy, MAX_FILE, clean, query_terms, match_score
 
 SEARCH = 'https://archive.org/advancedsearch.php'
 META = 'https://archive.org/metadata/'
@@ -36,7 +36,7 @@ def first(value):
     return clean(value)
 
 
-def files_for(identifier, files, kind):
+def files_for(identifier, files, kind, query=''):
     wanted = AUDIO_FORMATS if kind == 'audio' else VIDEO_FORMATS
     chosen = []
     for f in files:
@@ -50,7 +50,8 @@ def files_for(identifier, files, kind):
     for rank, name, size in sorted(chosen):
         stem = name.rsplit('.', 1)[0]
         best.setdefault(stem, (rank, name, size))
-    rows = sorted(best.values(), key=lambda r: r[1])[:MAX_VARIANTS]
+    terms = query_terms(query)
+    rows = sorted(best.values(), key=lambda r: (-match_score(terms, r[1]), r[1]))[:MAX_VARIANTS]
     return [variant(DOWNLOAD + urllib.parse.quote(identifier, safe='') + '/' + urllib.parse.quote(name, safe=''),
                     name, bytes=size) for _, name, size in rows]
 
@@ -74,7 +75,7 @@ def search(client, query, category, limit):
         licence_url = first(m.get('licenseurl'))
         if license_policy(licence_url)[1] == 'blocked':
             continue
-        variants = files_for(ident, meta.get('files', []), kind)
+        variants = files_for(ident, meta.get('files', []), kind, query)
         if not variants:
             continue
         warnings = ['The licence is declared by the uploader and is not verified by the Internet Archive; '

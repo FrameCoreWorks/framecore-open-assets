@@ -31,17 +31,66 @@ class Policies(unittest.TestCase):
         self.assertEqual(core.license_policy(core.CC0+'deed.fi'),('CC0','eligible'))
         self.assertEqual(core.license_policy('https://creativecommons.org/licenses/by-nc/4.0/deed.fi')[1],'blocked')
 
-    def test_loc_rejects_negated_dedication_and_clippings(self):
-        module=importlib.import_module('providers.loc')
-        row={'id':'https://www.loc.gov/item/123/','original_format':['photo, print, drawing'],
+    LOC_ROW={'id':'https://www.loc.gov/item/123/','original_format':['photo, print, drawing'],
              'image_url':['https://tile.loc.gov/test.jpg'],'title':'Portrait','contributor':['Gottlieb']}
+    HIGHSMITH_ROW={'id':'http://www.loc.gov/item/456/','original_format':['photo, print, drawing'],
+                   'title':'Portland Head Lighthouse','contributor':['highsmith, carol m.'],
+                   'image_url':['https://tile.loc.gov/image-services/iiif/service:pnp:highsm:15300:15336/full/pct:6.25/0/default.jpg#h=1&w=2',
+                                'https://tile.loc.gov/image-services/iiif/service:pnp:highsm:15300:15336/full/pct:25/0/default.jpg#h=1&w=2']}
+
+    def loc(self,gottlieb,highsmith,items,query='portrait',limit=1):
+        c=Mock();answers=iter(items)
+        def fake(url,why):
+            if '/collections/jazz' in url:return {'results':gottlieb}
+            if '/collections/carol-m-highsmith' in url:return {'results':highsmith}
+            return {'item':next(answers)}
+        c.json.side_effect=fake
+        return importlib.import_module('providers.loc').search(c,query,'photos',limit),c
+
+    def test_loc_rejects_negated_dedication_and_clippings(self):
         for text,count in [('This is not in the public domain; permission is required.',0),
                            ('Mr. Gottlieb has dedicated these works to the public domain, but rights of privacy and publicity may apply.',1)]:
-            c=Mock();c.json.side_effect=[{'results':[row]},{'item':{'rights_advisory':[text]}}]
-            self.assertEqual(len(module.search(c,'portrait','photos',1)),count)
-        c=Mock();c.json.return_value={'results':[{**row,'original_format':['manuscript']}]}
-        self.assertEqual(module.search(c,'jazz','photos',1),[])
-        self.assertEqual(c.json.call_count,1)
+            self.assertEqual(len(self.loc([self.LOC_ROW],[],[{'rights_advisory':[text]}])[0]),count)
+        items,c=self.loc([{**self.LOC_ROW,'original_format':['manuscript']}],[],[],'jazz')
+        self.assertEqual(items,[])
+        self.assertEqual(c.json.call_count,2,'one search per collection, no item request')
+
+    def test_loc_highsmith_photograph_is_eligible_with_the_requested_credit_and_full_size(self):
+        record={'id':'456','rights_advisory':['No known restrictions on publication.'],
+                'contributor_names':['Highsmith, Carol M., 1946-, photographer'],'digital_id':['highsm 15336 //hdl.loc.gov/loc.pnp/highsm.15336']}
+        items,_=self.loc([],[self.HIGHSMITH_ROW],[record],'lighthouse')
+        item=items[0]
+        self.assertEqual((item['rights_status'],item['license']),('eligible','Public domain (Highsmith dedication)'))
+        self.assertIn('Library of Congress, Prints & Photographs Division, photograph by Carol M. Highsmith [highsm 15336].',item['attribution'])
+        self.assertTrue(item['source_page'].startswith('https://www.loc.gov/item/456'))
+        self.assertEqual([v['url'].split('/full/')[1] for v in item['variants']],
+                         ['pct:50/0/default.jpg','pct:25/0/default.jpg','pct:100/0/default.jpg'])
+        self.assertTrue(any('art' in w for w in item['warnings']))
+
+    def test_loc_highsmith_refuses_other_rights_and_other_photographers(self):
+        ok={'id':'456','rights_advisory':['No known restrictions on publication.'],
+            'contributor_names':['Highsmith, Carol M., 1946-, photographer']}
+        for change in [{'rights_advisory':['Publication may be restricted.']},{'rights_advisory':[]},
+                       {'rights_advisory':['No known restrictions on publication. Permission is required for the sculpture.']},
+                       {'contributor_names':['Someone Else, photographer']}]:
+            self.assertEqual(self.loc([],[self.HIGHSMITH_ROW],[{**ok,**change}],'lighthouse')[0],[],change)
+        self.assertEqual(self.loc([],[{**self.HIGHSMITH_ROW,'access_restricted':True}],[],'lighthouse')[0],[])
+
+    def test_loc_puts_the_title_that_matches_the_query_first(self):
+        gottlieb={'id':'1','rights_advisory':['Mr. Gottlieb has dedicated these works to the public domain.']}
+        items,_=self.loc([self.LOC_ROW],[self.HIGHSMITH_ROW],
+                         [{'id':'456','rights_advisory':['No known restrictions on publication.'],
+                           'contributor_names':['Highsmith, Carol M., 1946-, photographer']},gottlieb],'lighthouse',2)
+        self.assertEqual([i['title'] for i in items],['Portland Head Lighthouse','Portrait'])
+
+    def test_archive_lists_the_files_that_match_the_query_first(self):
+        module=importlib.import_module('providers.archive')
+        files=[{'name':f'{n:02d} track.mp3','format':'VBR MP3','size':'10'} for n in range(12)]
+        files.append({'name':'99 Rain on roof.mp3','format':'VBR MP3','size':'10'})
+        rows=module.files_for('x',files,'audio','rain')
+        self.assertEqual(rows[0]['label'],'99 Rain on roof.mp3')
+        self.assertEqual(len(rows),module.MAX_VARIANTS)
+        self.assertEqual(module.files_for('x',files,'audio','')[0]['label'],'00 track.mp3')
 
     def test_rijks_does_not_apply_metadata_cc0_to_image_or_invent_by_credit(self):
         module=importlib.import_module('providers.rijks')

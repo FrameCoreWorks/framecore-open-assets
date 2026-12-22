@@ -77,8 +77,10 @@ JSON with `status`, `error`, `message`, request `trace` and `next_action`. The c
 
 No automatic retry. A manually considered retry is limited to one additional attempt for a transient
 failure, with a named hypothesis and provider Retry-After respected. No challenge/auth/rate bypass.
-There is no source failover. Failed federated searches return their executed trace; other providers
-are not queried after the failure. Preserve that failure when discussing alternatives.
+After a 429 or a challenge the provider is paused for 15 minutes (longer when Retry-After says so): the
+same error code comes back without a request. The runtime never switches source by itself. In a federated
+search the other providers still answer and the failure is listed. The assistant may continue with another
+provider of the same category when the user did not name the failed one, and says so.
 
 JSON caching is keyed by exact URL and Accept header, uses cache-control max-age (capped at one day),
 honors no-store/no-cache/private and may revalidate stale entries with ETag. `--fresh` bypasses it for
