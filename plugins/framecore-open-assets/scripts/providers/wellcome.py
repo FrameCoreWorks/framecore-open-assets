@@ -2,7 +2,8 @@ from core import asset, variant, endpoint
 
 
 def search(client, query, category, limit):
-    data = client.json(endpoint('https://api.wellcomecollection.org/catalogue/v2/images', query=query, pageSize=limit),
+    data = client.json(endpoint('https://api.wellcomecollection.org/catalogue/v2/images', query=query, pageSize=limit,
+                               **{'locations.license': 'cc-0,pdm,cc-by'}),
                        'Search Wellcome image records with location-level rights')
     out = []
     for obj in data.get('results', [])[:limit]:
@@ -14,7 +15,8 @@ def search(client, query, category, limit):
             source = obj.get('source', {})
             out.append(asset('wellcome', obj['id'], source.get('title'), loc.get('credit'),
                              'https://wellcomecollection.org/works/' + source['id'],
-                             [variant(loc['url'][:-10] + '/full/800,/0/default.jpg', 'IIIF 800px JPEG')],
+                             [variant(loc['url'][:-10] + '/full/800,/0/default.jpg', 'IIIF 800px JPEG'),
+                              variant(loc['url'][:-10] + '/full/full/0/default.jpg', 'full size JPEG')],
                              loc.get('license', {}).get('url'), category))
             break
     return out

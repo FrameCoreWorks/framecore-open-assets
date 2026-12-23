@@ -16,6 +16,7 @@ import urllib.request
 
 from core import ROOT, REGISTRY, VERSION, Refused, Client, download, slice_sprite, utc
 import contract
+import present
 
 HOSTS = ('chatgpt_work', 'claude_code', 'claude_apps', 'codex')
 NEXT_ACTION = ('Do not repeat this request. If the user named this provider, report the failure and ask before switching. '
@@ -153,6 +154,15 @@ def search_one(client, query, category, limit):
     return results
 
 
+def load_results(args):
+    if Path(args.results).stat().st_size > 8 * 1024 * 1024:
+        raise Refused('result_size', 'Result JSON exceeds 8 MiB')
+    payload = unseal(json.loads(Path(args.results).read_text()), args.state)
+    if payload['host'] != args.host:
+        raise Refused('host_mismatch', 'Run a fresh search in the actual target host')
+    return payload
+
+
 def proof_path(state, host, provider, category):
     return Path(state) / f'verified-{host}-{provider}-{category}.json'
 
@@ -279,6 +289,7 @@ def main(argv=None):
     sub = parser.add_subparsers(dest='command', required=True)
     status = sub.add_parser('status', help='Read local capabilities and provider policy; no network')
     status.add_argument('--host', choices=HOSTS, help='Report readiness only for this actual executing host')
+    status.add_argument('--brief', action='store_true', help='Leave out the provider registry')
     for name in ('search', 'verify', 'download'):
         p = sub.add_parser(name)
         p.add_argument('--host', choices=HOSTS, required=True, help='Actual executing host; never substitute another host label')
@@ -290,6 +301,8 @@ def main(argv=None):
             p.add_argument('--query', required=True)
             p.add_argument('--limit', type=int, default=3)
             p.add_argument('--fresh', action='store_true')
+            p.add_argument('--brief', action='store_true',
+                           help='Print a short listing; the complete signed result is still saved in --out')
         else:
             p.add_argument('--results', required=True)
             p.add_argument('--index', type=int, default=0)
@@ -308,11 +321,17 @@ def main(argv=None):
     domains.add_argument('--provider', choices=list(REGISTRY), action='append')
     probe_cmd = sub.add_parser('reach', help='Check which providers this environment can connect to; no HTTP request')
     probe_cmd.add_argument('--provider', choices=list(REGISTRY), action='append')
+    sheet = sub.add_parser('sheet', help='Draw search results as one numbered picture, for choosing by eye')
+    sheet.add_argument('--host', choices=HOSTS, required=True, help='Actual executing host')
+    sheet.add_argument('--model', required=True, help='Actual agent model identifier for honest User-Agent')
+    sheet.add_argument('--results', required=True, help='The signed file saved by search')
+    sheet.add_argument('--items', help='Comma list of result numbers; default: the first 16 usable ones')
+    sheet.add_argument('--out', required=True, help='New .jpg or .png file')
     slicer = sub.add_parser('slice', help='Cut a downloaded sprite sound into single press/release WAV files; no network')
     slicer.add_argument('--source', required=True, help='A file downloaded by this runtime, next to its .asset.json')
     slicer.add_argument('--out-dir', required=True, help='New or empty folder for the pieces')
     slicer.add_argument('--samples', default='all', help='all, or a comma list such as down1,up1')
-    for p in (domains, probe_cmd, slicer):
+    for p in (domains, probe_cmd, sheet, slicer):
         p.set_defaults(envelope_out=None, task_id=None, requester=None, owner=None)
     argv = list(sys.argv[1:] if argv is None else argv)
     args = parser.parse_args(argv)
@@ -347,6 +366,15 @@ def main(argv=None):
                                        for h in ((args.host,) if args.host else HOSTS)}}
             if args.host:
                 output['host'] = args.host
+            if args.brief:
+                output['active_providers'] = sorted(p for p, row in REGISTRY.items() if row['policy'] == 'documented')
+        elif args.command == 'sheet':
+            try:
+                indexes = [int(n) for n in args.items.split(',')] if args.items else None
+            except ValueError:
+                raise Refused('invalid_index', 'Give --items as numbers, for example 0,3,5')
+            payload = load_results(args)
+            output = present.sheet(payload, args.out, args.state, args.host, args.model, indexes)
         elif args.command == 'slice':
             output = slice_sprite(args.source, args.out_dir, args.samples)
         elif args.command == 'search':
@@ -372,17 +400,15 @@ def main(argv=None):
                     last = exc
             if selected and len(failed) == len(selected):
                 raise last
+            if args.provider == 'all':
+                items = present.rank(items, args.query)
             payload = {'utc': utc(), 'fingerprint': fingerprint(), 'host': args.host,
                        'query': args.query, 'category': args.category, 'items': items, 'failed_providers': failed,
                        'trace': [event for c in clients for event in c.trace]}
             output = seal(payload, args.state)
             save_new(args.out, output)
         else:
-            if Path(args.results).stat().st_size > 8 * 1024 * 1024:
-                raise Refused('result_size', 'Result JSON exceeds 8 MiB')
-            payload = unseal(json.loads(Path(args.results).read_text()), args.state)
-            if payload['host'] != args.host:
-                raise Refused('host_mismatch', 'Run a fresh search in the actual target host')
+            payload = load_results(args)
             if args.index < 0 or args.variant < 0:
                 raise Refused('invalid_index', 'Indices start at zero')
             item = payload['items'][args.index]
@@ -405,7 +431,12 @@ def main(argv=None):
                 with tempfile.NamedTemporaryFile('w', dir=path.parent, delete=False) as f:
                     json.dump(seal(proof, args.state), f); temp = f.name
                 os.replace(temp, path)
-        print(json.dumps(output, indent=2))
+        if args.command == 'search' and args.brief:
+            print(present.listing(output['payload'], args.out))
+        elif args.command == 'status' and args.brief:
+            print(json.dumps({k: v for k, v in output.items() if k not in ('providers', 'host_results')}, indent=2))
+        else:
+            print(json.dumps(output, indent=2))
         code = 0
     except Exception as exc:
         # This is the CLI boundary: malformed provider shapes, decoder failures and corrupt

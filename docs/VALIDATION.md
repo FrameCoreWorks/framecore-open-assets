@@ -1,5 +1,9 @@
 # Validation
 
+## 0.13.0 source (2026-12-23)
+
+Claude Code cloud container. `tools/live_check.py`: 21 of 28 sources searched and verified a file. Not complete from this address: `commons` and `sfxmint` (429), `loc` (429 challenge), `finna` (403 challenge), `smk` and `incompetech` (connection reset), `jukebox` (timeout; it worked earlier the same day). "Old paper texture in 4K": Paper006 4K-JPG, 71,906,551 bytes, 6 images decoded. The README contact sheet is a real `sheet` output. Home connection, ChatGPT, Codex and Claude apps: NOT_RUN. `python3 tools/check.py`: see the commit.
+
 ## 0.12.0 source (2026-12-22)
 
 Live in a Claude Code cloud session on 2026-12-22, all 29 registry entries with their smoke query: 24 returned licensed results; `commons` answered 429, `finna` a Cloudflare challenge, `smk` and `incompetech` reset the connection, `nasasvs` is on hold. After the change: `loc` "lighthouse coast", "coffee shop" (Highsmith) and "Billie Holiday portrait" (Gottlieb) each returned three eligible photographs; one lighthouse photograph was verified and decoded (3291 x 2580, 0.7 MB). A second `commons` search sent no request. `nps` thunderstorm verified (MP3, 36.9 MB, 25.6 min), above the earlier 32 MiB limit. Three plugin jobs in Claude Code with Opus 5.6: a lighthouse photograph for a poster was found and saved after Commons refused (before the change the same request ended without a file); a named Commons request stopped and asked; a modern café video was reported as a gap with one Commons call instead of three. ChatGPT Work, Codex and Claude apps: NOT_RUN.

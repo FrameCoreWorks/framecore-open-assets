@@ -23,10 +23,20 @@ advertised a SHA-256 that matched, otherwise `local_only`). These fields are add
 keep their meaning. Save the sidecar
 with the file. The sidecar is provenance, not a model/property release or a guarantee of copyright.
 
+## Short views
+
+`search --brief` prints a listing instead of the signed JSON (which is still written to `--out`), and `status --brief`
+leaves out the provider registry. With `--provider all`, results are ordered: blocked items last, then titles that name
+more of the query's subject words. The index printed as `#n` is the index in the saved file.
+
+`sheet --results <signed file> --out <new .jpg or .png>` draws up to 16 photos or graphics as one numbered picture. It
+reads only an unchanged signed result, contacts only the reviewed provider hosts, keeps no single preview, and never
+counts as `verify`. The JSON it prints lists `shown` and `skipped` with a reason.
+
 ## Task envelope
 
 The four task commands (`status`, `search`, `verify`, `download`) accept `--envelope-out <new file>`, `--task-id`,
-`--requester name@version` and `--owner`; the read-only helpers `domains` and `reach` write no envelope.
+`--requester name@version` and `--owner`; the helpers `domains`, `reach`, `sheet` and `slice` write no envelope.
 The envelope is a `framecore-task-result/1` document defined by
 [the shared schema](../../../contracts/framecore-task.schema.json); stdout is unchanged. It lists the
 signed search file as input, the media file and its sidecar as outputs with SHA-256 and bytes, the
