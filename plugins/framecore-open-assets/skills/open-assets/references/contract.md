@@ -2,7 +2,7 @@
 
 ## Inputs
 
-Supply the actual host and model, a provider or explicitly federated selection, one of eight categories (photos, graphics, audio, music, sfx, video, icons, fonts),
+Supply the actual host and model, a provider or explicitly federated selection, one of nine categories (photos, graphics, audio, music, sfx, video, icons, fonts, models),
 a query up to 240 characters and 1-5 results/provider. Downloads consume an unchanged signed search
 result from the same state directory, runtime revision and host, less than one day old. Select result
 and variant by zero-based index. Output paths must be new and outside the plugin package.
@@ -23,13 +23,20 @@ advertised a SHA-256 that matched, otherwise `local_only`). These fields are add
 keep their meaning. Save the sidecar
 with the file. The sidecar is provenance, not a model/property release or a guarantee of copyright.
 
+## 3D models
+
+A `models` variant may carry `parts` (the files a `.gltf` needs) or `tidy: colliders`. `verify` and `download` then save one
+self-contained GLB and add `source_files` (address, bytes and SHA-256 of each original) and `changes` to the sidecar;
+`sha256` is that of the saved file. `verification` has `triangles`, `size_xyz` (width, height, depth in the file's units),
+`textures`, `skeleton`, `animations` and `required_extensions`. A model that needs files outside the GLB is refused.
+
 ## Short views
 
 `search --brief` prints a listing instead of the signed JSON (which is still written to `--out`), and `status --brief`
 leaves out the provider registry. With `--provider all`, results are ordered: blocked items last, then titles that name
 more of the query's subject words. The index printed as `#n` is the index in the saved file.
 
-`sheet --results <signed file> --out <new .jpg or .png>` draws up to 16 photos or graphics as one numbered picture. It
+`sheet --results <signed file> --out <new .jpg or .png>` draws up to 16 photos, graphics or 3D models as one numbered picture. It
 reads only an unchanged signed result, contacts only the reviewed provider hosts, keeps no single preview, and never
 counts as `verify`. The JSON it prints lists `shown` and `skipped` with a reason.
 
@@ -78,7 +85,7 @@ JSON with `status`, `error`, `message`, request `trace` and `next_action`. The c
   contacted), `access_denied`, `rate_limited`, `server_error`, `http_error`, `transport_error`, `html_response`,
   `invalid_json`, `api_error`, `size_limit`, `size_or_time_limit`.
 - Files and decoding: `hash_mismatch`, `size_mismatch`, `wrong_media_type`, `decoder_missing`,
-  `unsupported_media`, `not_media`, `decode_failed`, `pixel_limit`, `archive_limit`, `archive_crc`,
+  `unsupported_media`, `not_media`, `decode_failed`, `pixel_limit`, `no_preview`, `archive_limit`, `archive_crc`,
   `unsupported_archive`, `unsafe_svg`, `svg_limit`, `font_limit`.
 - Slicing (`runtime.py slice`): `missing_source`, `not_a_sprite`, `invalid_segment`, `slice_failed`
   (plus `hash_mismatch`, `output_exists`, `package_output` and `decoder_missing` above).

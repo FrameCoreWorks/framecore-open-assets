@@ -12,3 +12,7 @@ Drawn by Open Assets on 2026-12-23 from the search "winter landscape" with `runt
 | 12 | [A Winter Sky](https://clevelandart.org/art/1927.388) | George Inness | Cleveland Museum of Art | CC0 |
 | 2 | [Winter Landscape](https://www.metmuseum.org/art/collection/search/368204) | Johann Christoph Erhard | The Metropolitan Museum of Art | CC0 |
 | 9 | [The month January and the sign of Aquarius, represented by a winter landscape, 1585](https://wellcomecollection.org/works/g5qq4fun) | Adriaen Collaert after Hans Bol | Wellcome Collection | PDM |
+
+# The 3D model sheet in the README
+
+Eight models drawn by Open Assets on 2026-12-23 with the same `sheet` code, one from each of eight searches. All are CC0: taxi, armchair, burger, knight, castle and space truck from the [KayKit](https://github.com/KayKit-Game-Assets) kits by Kay Lousberg; the christmas tree and the palm tree by [Polygonal Mind](https://github.com/ToxSam/cc0-models-Polygonal-Mind).

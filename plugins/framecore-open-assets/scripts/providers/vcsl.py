@@ -10,8 +10,6 @@ import urllib.parse
 from core import asset, variant, CC0, query_terms, match_score as score
 
 PIN = 'c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e'
-RAW = f'https://raw.githubusercontent.com/sgossner/VCSL/{PIN}/'
-TREE = f'https://github.com/sgossner/VCSL/tree/{PIN}/'
 INDEX = r"""
 Aerophones/Edge-blown Aerophones/Ball Whistle|Main_BallWhistle_Long-001.wav|Main_BallWhistle_Short-001.wav
 Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Staccato|AltRecorder_Stac_A#3_rr1_Main.wav|AltRecorder_Stac_A#4_rr1_Main.wav|AltRecorder_Stac_C4_rr1_Main.wav|AltRecorder_Stac_C5_rr1_Main.wav|AltRecorder_Stac_D4_rr1_Main.wav|AltRecorder_Stac_D5_rr1_Main.wav|AltRecorder_Stac_E4_rr1_Main.wav|AltRecorder_Stac_E5_rr1_Main.wav|AltRecorder_Stac_F#3_rr1_Main.wav|AltRecorder_Stac_F#4_rr1_Main.wav|AltRecorder_Stac_G#3_rr1_Main.wav|AltRecorder_Stac_G#4_rr1_Main.wav
@@ -210,29 +208,31 @@ Membranophones/Struck Membranophones/Tom 2/Stick|TomL_HitS_v2_rr1_Mid.wav|TomL_H
 """
 
 
-def folders():
-    for line in INDEX.strip().splitlines():
+def find(index, repo, pin, provider, label, query, category, limit, words=None, extra=()):
+    """Search an embedded index of "folder|file|file" lines; `words` spells out abbreviated folder names."""
+    def spelled(part):
+        return f'{part} ({words[part.lower()]})' if words and part.lower() in words else part
+    terms, ranked = query_terms(query), []
+    for line in index.strip().splitlines():
         folder, *names = line.split('|')
-        yield folder, names
-
-
-def search(client, query, category, limit):
-    terms = query_terms(query)
-    ranked = []
-    for folder, names in folders():
-        hit = score(terms, folder)
+        title = ', '.join(spelled(p) for p in folder.split('/'))
+        hit = score(terms, title)
         files = sorted(names, key=lambda n: (-score(terms, n), n))
         best = score(terms, files[0])
         if hit or best:
-            ranked.append((-(2 * hit + best), folder, files))
+            ranked.append((-(2 * hit + best), folder, title, files))
     out = []
-    for _, folder, files in sorted(ranked)[:limit]:
-        variants = [variant(RAW + urllib.parse.quote(folder + '/' + f, safe='/'), f) for f in files[:24]]
-        parts = folder.split('/')
+    for _, folder, title, files in sorted(ranked)[:limit]:
+        raw = f'https://raw.githubusercontent.com/{repo}/{pin}/'
+        variants = [variant(raw + urllib.parse.quote(folder + '/' + f, safe='/'), f) for f in files[:24]]
         notes = ['CC0 1.0: commercial use, no credit required.',
-                 'Single instrument notes or hits (WAV); layer or sequence them, this is not a finished track.']
+                 'Single instrument notes or hits (WAV); layer or sequence them, this is not a finished track.', *extra]
         if len(files) > 24:
             notes.append(f'{len(files)} files in this folder, 24 listed; name a note or articulation to bring others up.')
-        out.append(asset('vcsl', folder, 'VCSL: ' + ', '.join(parts[1:]), 'Versilian Studios',
-                         TREE + urllib.parse.quote(folder), variants, CC0, category, notes))
+        out.append(asset(provider, folder, f'{label}: {title}', 'Versilian Studios',
+                         f'https://github.com/{repo}/tree/{pin}/' + urllib.parse.quote(folder), variants, CC0, category, notes))
     return out
+
+
+def search(client, query, category, limit):
+    return find(INDEX, 'sgossner/VCSL', PIN, 'vcsl', 'VCSL', query, category, limit)

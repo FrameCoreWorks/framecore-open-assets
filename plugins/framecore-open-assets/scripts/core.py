@@ -17,7 +17,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-VERSION = '0.14.0'
+VERSION = '0.15.0'
 ROOT = Path(__file__).resolve().parents[1]
 CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/'
 PDM = 'https://creativecommons.org/publicdomain/mark/1.0/'
@@ -328,7 +328,7 @@ def query_terms(query):
 # Words that name the medium or its quality rather than the subject, and small joining words; sources rarely repeat them in titles.
 MEDIUM_WORDS = {'texture', 'textures', 'material', 'seamless', 'photo', 'photos', 'photograph', 'picture', 'pictures',
                 'image', 'images', 'icon', 'icons', 'sound', 'sounds', 'effect', 'effects', 'sfx', 'music', 'video',
-                'footage', 'font', 'fonts', 'free', 'hd', '2k', '4k', '8k', 'resolution',
+                'footage', 'font', 'fonts', 'free', 'hd', '2k', '4k', '8k', 'resolution', '3d', 'model', 'models',
                 'a', 'an', 'the', 'in', 'of', 'for', 'with', 'and', 'on'}
 
 
@@ -411,6 +411,9 @@ def decode_font(path, prefix):
 
 def decode(path):
     prefix = path.read_bytes()[:16]
+    if prefix.startswith(b'glTF'):
+        import gltf
+        return gltf.inspect(path.read_bytes())
     if prefix.startswith((b'\xff\xd8', b'\x89PNG', b'GIF8', b'RIFF')) and not prefix[8:12] == b'WAVE':
         try:
             from PIL import Image
@@ -483,6 +486,26 @@ def decode(path):
             'codecs': [s.get('codec_name') for s in streams], 'full_decode': True}
 
 
+def fetch(client, v, cap, why):
+    """The bytes of one variant. A model kept in several files, or with collision shapes, becomes one clean GLB."""
+    body, headers = client.get(v['url'], why, cap=cap, accept='*/*')
+    if not v.get('parts') and v.get('tidy') != 'colliders':
+        return body, headers, {}
+    import gltf
+    source = [{'url': v['url'], 'bytes': len(body), 'sha256': hashlib.sha256(body).hexdigest()}]
+    if v.get('parts'):
+        files, left = {}, cap - len(body)
+        for name, url in v['parts'].items():
+            files[name], _ = client.get(url, 'Fetch a file this 3D model is made of', cap=left, accept='*/*')
+            left -= len(files[name])
+            source.append({'url': url, 'bytes': len(files[name]), 'sha256': hashlib.sha256(files[name]).hexdigest()})
+        return gltf.pack(body, files), headers, {'source_files': source, 'changes': 'Joined into one GLB; geometry and textures unchanged'}
+    clean, count = gltf.without_colliders(body)
+    if not count:
+        return body, headers, {}
+    return clean, headers, {'source_files': source, 'changes': f'{count} invisible collision shape(s) taken out of the scene'}
+
+
 def download(client, item, target, choice=0, accept_sa=False, review_note=None, max_bytes=MAX_FILE, technical_only=False,
              provenance=None):
     if item['provider'] != client.provider:
@@ -514,8 +537,7 @@ def download(client, item, target, choice=0, accept_sa=False, review_note=None, 
                 raise Refused('daily_quota', '20 distinct SFXMint sounds reserved today; stop until UTC midnight')
             if item['id'] not in used:
                 used.append(item['id']); quota.write_text(json.dumps(used))
-    body, headers = client.get(v['url'], 'Download the selected rights-reviewed rendition and verify its media bytes',
-                               cap=max_bytes, accept='*/*')
+    body, headers, made = fetch(client, v, max_bytes, 'Download the selected rights-reviewed rendition and verify its media bytes')
     digest = hashlib.sha256(body).hexdigest()
     if v.get('sha256') and digest != v['sha256']:
         raise Refused('hash_mismatch', 'Provider SHA-256 differs from downloaded bytes')
@@ -539,6 +561,8 @@ def download(client, item, target, choice=0, accept_sa=False, review_note=None, 
             raise Refused('wrong_media_type', 'Expected a font file')
         if item['category'] == 'video' and measured['kind'] != 'video':
             raise Refused('wrong_media_type', 'Expected video, received a different medium')
+        if item['category'] == 'models' and measured['kind'] != 'model':
+            raise Refused('wrong_media_type', 'Expected a 3D model')
         record = {**item, 'selected_variant': v, 'saved_path': str(target.resolve()),
                   'sha256': digest, 'bytes': len(body), 'response_headers': headers,
                   'verification': measured, 'rights_review_note': review_note,
@@ -548,7 +572,7 @@ def download(client, item, target, choice=0, accept_sa=False, review_note=None, 
                   'hash_source': 'provider' if v.get('sha256') else 'local_only',
                   'host': client.host, 'model': client.model, 'runtime_version': VERSION,
                   'trace_sha256': hashlib.sha256(json.dumps(client.trace, sort_keys=True).encode()).hexdigest(),
-                  **{k: val for k, val in (provenance or {}).items() if k not in item}}
+                  **made, **{k: val for k, val in (provenance or {}).items() if k not in item}}
         created_target = created_sidecar = False
         try:
             with target.open('xb') as f:

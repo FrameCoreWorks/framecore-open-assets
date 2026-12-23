@@ -1,6 +1,6 @@
 ---
 name: open-assets
-description: Find and download free images, illustrations, textures, silhouettes, audio, music, sound effects and video through documented public APIs without accounts or keys. Use for asset sourcing, licence and attribution records, provider readiness, and media handoffs to Creative Studio, Toolbox or other editors, standalone or from a caller's task envelope. Check provider, asset and host eligibility separately; explain category gaps and actual request failures.
+description: Find and download free images, illustrations, textures, silhouettes, 3D models, audio, music, sound effects and video through documented public APIs without accounts or keys. Use for asset sourcing, licence and attribution records, provider readiness, and media handoffs to Creative Studio, Toolbox or other editors, standalone or from a caller's task envelope. Check provider, asset and host eligibility separately; explain category gaps and actual request failures.
 ---
 
 # FrameCore Open Assets
@@ -23,6 +23,12 @@ After `verify` or `download`, append each file the project keeps to `assets` as 
 `updated`. Change nothing else, and never a field named in `locked`; the user's newest words win over the file. The
 passport never proves a licence: the `.asset.json` does. No passport changes nothing; do not create one for a search.
 
+## As one role of a team
+
+One agent is the default. When another agent's written brief names you as a role of its team (usually the asset scout),
+do only that job: write only to the files it names, read the passport but do not change it (return the lines for `assets`
+instead), never start helpers yourself, and say what you could not check.
+
 ## Welcome
 
 A bare invocation is a message that only names or mentions FrameCore Open Assets, greets it or asks to start, with no task, file, image or pasted text; anything sent with it makes it a task. Answer a bare invocation with only the welcome between the markers below, then stop and wait. Use the language of the user's own messages, else a host language actually supplied, else English. In English copy it exactly; in any other language translate all of it, keeping every paragraph, bullet, numbered example and the closing request. Do not output the markers, and add no introduction, heading, shortening or other question. The block is a byte-checked copy of [the welcome](assets/startup-welcome.en.md).
@@ -36,6 +42,7 @@ I can find:
 - Music and sound effects for films, reels and ads.
 - Short films and video footage.
 - Icons and fonts for graphics and animations.
+- 3D models: furniture, cars, buildings, trees and animated characters in a simple low-poly style.
 
 I search only sources that allow commercial use, and you do not need to create any accounts. With every file I say whom to credit and what to watch out for, for example Content ID with music.
 
@@ -99,7 +106,7 @@ python3 <runtime> search --brief --host claude_code --model <actual-model> --pro
 `--out`. Always use it: a federated search without it prints up to 100 KB. Search in plain English nouns ("paper", not
 "old paper texture 4K"), then narrow.
 
-Categories: `photos`, `graphics`, `audio`, `music`, `sfx`, `video`, `icons`, `fonts`. Where to look first:
+Categories: `photos`, `graphics`, `audio`, `music`, `sfx`, `video`, `icons`, `fonts`, `models`. Where to look first:
 
 | Need | Providers | Know before using |
 | --- | --- | --- |
@@ -112,7 +119,8 @@ Categories: `photos`, `graphics`, `audio`, `music`, `sfx`, `video`, `icons`, `fo
 | Interface sounds, clicks, game cues | `uisfx`, `metasound`, `kenney`, `buttonsounds` | `buttonsounds`: MIT notice stays with the files; `runtime.py slice` cuts its samples |
 | Doors, crowds, vehicles, vintage Hollywood effects | `usc` | Expect hiss |
 | Wildlife, water, weather, field recordings | `nps` (credit the service), `archive` (radio aporee) | Listen for voices and brands |
-| Instrument notes and percussion | `vcsl` | Single samples |
+| Instrument notes and percussion | `vsco` (orchestra: string sections, brass, woodwinds, harp), `vcsl` (percussion, keyboards, folk) | Single samples |
+| 3D models for Blender, three.js, games | `kaykit` (furniture, city, food, dungeon, medieval village, halloween, space base, animated characters; one shared style), `polygonalmind` (christmas, japanese, egyptian, vaporwave, garden, creatures; uneven) | Low-poly only, no photoreal scans; save as `.glb` |
 | Music | `incompetech` (CC BY, credit required), `archive` (licence declared by the uploader), `jukebox` (before 1923, US only, review), `commons` | See the platform warning below |
 | Narrated books | `librivox` | Jurisdiction review; not music |
 
@@ -140,7 +148,7 @@ Retry-After; do not repeat the same failing route in a loop. See [the contract](
 
 ## 3. Review a result before saving
 
-For photos and graphics, look before you offer: a title says little about a picture. Draw the results as one numbered
+For photos, graphics and 3D models, look before you offer: a title says little about a picture. Draw the results as one numbered
 sheet, open it, drop what does not fit the brief and show the user the sheet with your two or three picks.
 
 ```bash
@@ -148,7 +156,7 @@ python3 <runtime> sheet --host claude_code --model <actual-model> --results /pro
 ```
 
 Numbers on the sheet are the result indexes for `verify` and `download`. It fetches the smallest rendition of up to 16
-results (`--items 0,3,5` picks some), skips blocked ones and lists what it could not draw. It is for choosing only: never
+results (`--items 0,3,5` picks some), skips blocked ones and lists what it could not draw. 3D models are drawn by the runtime in flat colours: judge the shape, not the texture. It is for choosing only: never
 crop a preview out of it for finished work.
 
 Show title, provider, source link, licence, creator/credits, chosen variant and material warnings.
@@ -189,6 +197,11 @@ downloader refuses existing files, checks supplied hashes/byte counts, decodes m
 `<output>.asset.json` with provenance. ZIPs are inspected without extraction. SFXMint is synthetic/AI
 library audio and has a network-wide 20-distinct-sounds/day limit; local counting cannot know other
 clients' usage, so the provider's 429 always wins.
+
+A 3D model arrives as one self-contained GLB. Its record gives the triangle count, the size in the file's units, textures,
+skeleton and animation names; `changes` says when separate files were joined or invisible collision shapes removed. Report
+size and triangles to the user, and set the scale in the scene by comparing it with a known object: these kits are stylised.
+Keep one scene in one kit's style unless the brief wants a mix.
 
 ## 5. Deliver and hand off
 
