@@ -12,6 +12,17 @@ review: pass its task id with `--task-id`, its `name@version` with `--requester`
 the result envelope with `--envelope-out` (see [the contract](references/contract.md#task-envelope)). All fully qualified providers are in scope; never
 invent a small provider-count cap.
 
+## The project passport
+
+Before a search, a plan or a question about the project, look for `framecore-passport.json` in the project's folder and
+up to four folders above it, and read it. Reading it is not running anything, so do it also when the user wants only a plan.
+It holds decisions the user already made in another FrameCore Works plugin; do not ask for them again. Search for what
+`idea.sentence` shows and choose results that fit `look`: `colors`, `light`, `texture`, and nothing listed in `never`.
+After `verify` or `download`, append each file the project keeps to `assets` as `{"path": relative to the passport,
+"role": ..., "source": source page, "licence": the licence from its .asset.json}`, raise `revision` by one and set
+`updated`. Change nothing else, and never a field named in `locked`; the user's newest words win over the file. The
+passport never proves a licence: the `.asset.json` does. No passport changes nothing; do not create one for a search.
+
 ## Welcome
 
 A bare invocation is a message that only names or mentions FrameCore Open Assets, greets it or asks to start, with no task, file, image or pasted text; anything sent with it makes it a task. Answer a bare invocation with only the welcome between the markers below, then stop and wait. Use the language of the user's own messages, else a host language actually supplied, else English. In English copy it exactly; in any other language translate all of it, keeping every paragraph, bullet, numbered example and the closing request. Do not output the markers, and add no introduction, heading, shortening or other question. The block is a byte-checked copy of [the welcome](assets/startup-welcome.en.md).

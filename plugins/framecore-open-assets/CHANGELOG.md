@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.0, 2026-12-23
+
+Trigger: owner decision 2026-12-23 ("Tak, zrób paszport projektu"): the plugins should share one project file, so that the user explains the project once.
+
+- The skill reads `framecore-passport.json` (contract `framecore-passport/1`, owned by Creative Studio) when the project has one: it searches for the chosen idea and look, and adds each kept file with its source and licence. Without the file nothing changes.
+- Checks: `tools/check.py`. ChatGPT, Codex and Claude apps: NOT_RUN.
+
 ## 0.13.0, 2026-12-23
 
 Trigger: owner request 2026-12-23 to review Open Assets as a new user and make it work better. Every example of the welcome was run for real; two of the findings were broken results, not wording.
