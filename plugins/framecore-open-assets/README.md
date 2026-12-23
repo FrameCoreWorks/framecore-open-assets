@@ -1,6 +1,6 @@
 # FrameCore Open Assets
 
-Free photos, art, textures, icons, fonts, music, sound effects and video for Claude, Codex and ChatGPT,
+Free photos, art, textures, 3D models, icons, fonts, music, sound effects and video for Claude, Codex and ChatGPT,
 with the licence checked and the credit saved next to every file. It works on its own; Creative Studio,
 FrameMotion, FrameCut and Toolbox (Earshot) read its source records when they are installed.
 
@@ -11,7 +11,7 @@ paid generation, account setup or browser scraping.
 
 ## Provider coverage
 
-28 active sources in ten kinds of media; the [provider index](skills/open-assets/references/provider-index.md)
+31 active sources in eleven kinds of media; the [provider index](skills/open-assets/references/provider-index.md)
 lists each one with its own module and rights rules. NASA, LibriVox and the National Jukebox need a review of
 the chosen item and use; share-alike needs deliberate acceptance. Modern stock video with people, colour LUTs
 and film-grain overlays remain gaps.

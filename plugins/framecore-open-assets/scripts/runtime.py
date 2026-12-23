@@ -150,7 +150,8 @@ def search_one(client, query, category, limit):
     for r in results:
         for v in r['variants']:
             from core import validate_url
-            validate_url(v['url'], client.policy['allowed_domains'])
+            for url in (v['url'], *v.get('parts', {}).values()):
+                validate_url(url, client.policy['allowed_domains'])
     return results
 
 
@@ -297,7 +298,7 @@ def main(argv=None):
         p.add_argument('--out', required=True)
         if name == 'search':
             p.add_argument('--provider', choices=[*REGISTRY, 'all'], required=True)
-            p.add_argument('--category', choices=['photos', 'graphics', 'audio', 'music', 'sfx', 'video', 'icons', 'fonts'], required=True)
+            p.add_argument('--category', choices=['photos', 'graphics', 'audio', 'music', 'sfx', 'video', 'icons', 'fonts', 'models'], required=True)
             p.add_argument('--query', required=True)
             p.add_argument('--limit', type=int, default=3)
             p.add_argument('--fresh', action='store_true')

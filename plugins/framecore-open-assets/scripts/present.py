@@ -3,7 +3,7 @@ import io
 from pathlib import Path
 import zipfile
 
-from core import ROOT, Client, Refused, core_terms, match_score
+from core import ROOT, Client, Refused, core_terms, fetch, match_score
 
 CELL_W, CELL_H, LABEL, COLUMNS = 360, 270, 26, 4
 MAX_PREVIEW = 16 * 1024 * 1024
@@ -85,8 +85,8 @@ def open_image(body):
 
 def sheet(payload, target, state, host, model, indexes=None):
     """Draw up to 16 results as one numbered picture so that a person or a model can choose by eye."""
-    if payload['category'] not in ('photos', 'graphics'):
-        raise Refused('unsupported_category', 'A contact sheet needs photos or graphics')
+    if payload['category'] not in ('photos', 'graphics', 'models'):
+        raise Refused('unsupported_category', 'A contact sheet needs photos, graphics or 3D models')
     try:
         from PIL import Image, ImageDraw, ImageFont
     except ImportError:
@@ -111,9 +111,13 @@ def sheet(payload, target, state, host, model, indexes=None):
         try:
             if item['provider'] not in clients:
                 clients[item['provider']] = Client(item['provider'], state, host, model)
-            body, _ = clients[item['provider']].get(preview_variant(item)['url'], 'Fetch the smallest rendition for a '
-                                                    'numbered contact sheet', cap=MAX_PREVIEW, accept='*/*')
-            cells.append((n, item, open_image(body)))
+            body, _, _ = fetch(clients[item['provider']], preview_variant(item), MAX_PREVIEW,
+                               'Fetch the smallest rendition for a numbered contact sheet')
+            if payload['category'] == 'models':
+                import gltf
+                cells.append((n, item, gltf.draw(body, (CELL_W * 2, CELL_H * 2))))
+            else:
+                cells.append((n, item, open_image(body)))
         except Exception as exc:
             skipped.append({'index': n, 'reason': f"{getattr(exc, 'kind', 'not_media')}: {exc}"})
     if not cells:

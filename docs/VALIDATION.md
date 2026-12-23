@@ -1,5 +1,9 @@
 # Validation
 
+## 0.15.0 source (2026-12-23)
+
+Claude Code cloud container. Live: `vsco`, `kaykit`, `polygonalmind` and `vcsl` each searched, downloaded and verified a file. An animated knight, a couch joined from three files and a rock shelter with its collision shape removed: 0 errors in the Khronos glTF validator (2.0.0-dev.3.10). Contact sheets for "christmas tree" and "retro computer" drawn and looked at: shapes are right, detailed textures look coarse, one file over 16 MB was skipped with a reason. The same three files opened in three.js 0.170 in Chromium: textures right, the knight ran with his own animation. Blender, ChatGPT, Codex and Claude apps: NOT_RUN. `python3 tools/check.py`: see the commit.
+
 ## 0.14.0 source (2026-12-23)
 
 Claude Code cloud, headless Opus 5.6, a sample project with a passport: "find a photo of the sky for this project" planned the search from the passport's lighthouse idea, named the locked fields and said it would add the file with its licence. The search itself did not run (no permission in that session). With "run nothing" in the request the assistant answered without loading the skill, so without the passport. ChatGPT, Codex and Claude apps: NOT_RUN.

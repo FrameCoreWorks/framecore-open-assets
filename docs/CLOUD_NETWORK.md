@@ -19,7 +19,7 @@ instead of a generic `transport_error`.
 ## Allow the provider hosts
 
 `runtime.py domains` prints the allowlist, one host per line, generated from `providers.json` (a leading
-`*.` covers every subdomain). Version 0.13.0 adds `images2.metmuseum.org` (The Met now redirects its pictures there); 0.12.0 adds no host; 0.11.0 adds `www.nps.gov` (National Park sounds). For versions 0.4.3 to 0.10.0 it is (0.9.0 adds no host, Kenney, SFX Kit and Adbertiser SFX use `raw.githubusercontent.com`; 0.8.0 added `api.iconify.design`, `api.fontsource.org` and `cdn.jsdelivr.net`; 0.7.0 added `svs.gsfc.nasa.gov` and `raw.githubusercontent.com`; 0.4.0 to 0.4.2: the same list without `incompetech.com`; the Pinterest reference route of 0.5.0 runs in a separate connector, not here):
+`*.` covers every subdomain). Version 0.15.0 adds no host; 0.13.0 adds `images2.metmuseum.org` (The Met now redirects its pictures there); 0.12.0 adds no host; 0.11.0 adds `www.nps.gov` (National Park sounds). For versions 0.4.3 to 0.10.0 it is (0.9.0 adds no host, Kenney, SFX Kit and Adbertiser SFX use `raw.githubusercontent.com`; 0.8.0 added `api.iconify.design`, `api.fontsource.org` and `cdn.jsdelivr.net`; 0.7.0 added `svs.gsfc.nasa.gov` and `raw.githubusercontent.com`; 0.4.0 to 0.4.2: the same list without `incompetech.com`; the Pinterest reference route of 0.5.0 runs in a separate connector, not here):
 
 ```text
 commons.wikimedia.org

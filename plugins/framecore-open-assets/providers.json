@@ -529,5 +529,57 @@
     "reference": "skills/open-assets/references/providers/vcsl.md",
     "smoke_query": "snare hit",
     "smoke_category": "sfx"
+  },
+  "vsco": {
+    "name": "VSCO 2 CE orchestra samples (CC0)",
+    "policy": "documented",
+    "reason": "",
+    "module": "vsco",
+    "categories": [
+      "sfx",
+      "audio"
+    ],
+    "allowed_domains": [
+      "raw.githubusercontent.com"
+    ],
+    "min_interval_seconds": 1,
+    "sources_read": "2026-12-23",
+    "reference": "skills/open-assets/references/providers/vsco.md",
+    "smoke_query": "violin section pizzicato",
+    "smoke_category": "audio"
+  },
+  "kaykit": {
+    "name": "KayKit low-poly 3D kits (CC0)",
+    "policy": "documented",
+    "reason": "",
+    "module": "kaykit",
+    "categories": [
+      "models"
+    ],
+    "allowed_domains": [
+      "raw.githubusercontent.com"
+    ],
+    "min_interval_seconds": 0.5,
+    "sources_read": "2026-12-23",
+    "reference": "skills/open-assets/references/providers/kaykit.md",
+    "smoke_query": "armchair",
+    "smoke_category": "models"
+  },
+  "polygonalmind": {
+    "name": "Polygonal Mind 3D props (CC0)",
+    "policy": "documented",
+    "reason": "",
+    "module": "polygonalmind",
+    "categories": [
+      "models"
+    ],
+    "allowed_domains": [
+      "raw.githubusercontent.com"
+    ],
+    "min_interval_seconds": 1,
+    "sources_read": "2026-12-23",
+    "reference": "skills/open-assets/references/providers/polygonalmind.md",
+    "smoke_query": "christmas tree",
+    "smoke_category": "models"
   }
 }

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.15.0, 2026-12-23
+
+Trigger: owner request 2026-12-23 to compare the plugins with similar ones and bring in what is good. The comparison showed two gaps: no 3D models and no orchestra.
+
+- New category `models`: KayKit (903 low-poly models in ten matching kits, CC0, with nine animated characters) and Polygonal Mind (about 890 props and environments, CC0; logos, adverts, partner pieces and posters left out). Both indexes are embedded, so a search makes no request.
+- A model is saved as one self-contained GLB: a `.gltf` with its data and texture is joined, and invisible collision shapes that would show as grey boxes are taken out. The record keeps the original files' hashes, the triangle count, size, textures, skeleton and animation names.
+- `sheet` draws 3D models too, without Blender or a browser.
+- New source `vsco`: 2,963 orchestra samples (string sections, brass, woodwinds, harp, timpani), CC0.
+- The skill knows how to work as one role of a team when another agent's brief asks for it. One agent stays the default.
+- Checks: `tools/check.py`, a live check of the new sources, the Khronos glTF validator, three.js in a browser. Blender, ChatGPT, Codex and Claude apps: NOT_RUN.
+
 ## 0.14.0, 2026-12-23
 
 Trigger: owner decision 2026-12-23 ("Tak, zrób paszport projektu"): the plugins should share one project file, so that the user explains the project once.

@@ -6,6 +6,7 @@ I can find:
 - Music and sound effects for films, reels and ads.
 - Short films and video footage.
 - Icons and fonts for graphics and animations.
+- 3D models: furniture, cars, buildings, trees and animated characters in a simple low-poly style.
 
 I search only sources that allow commercial use, and you do not need to create any accounts. With every file I say whom to credit and what to watch out for, for example Content ID with music.
 
