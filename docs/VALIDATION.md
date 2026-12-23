@@ -1,5 +1,9 @@
 # Validation
 
+## 0.14.0 source (2026-12-23)
+
+Claude Code cloud, headless Opus 5.6, a sample project with a passport: "find a photo of the sky for this project" planned the search from the passport's lighthouse idea, named the locked fields and said it would add the file with its licence. The search itself did not run (no permission in that session). With "run nothing" in the request the assistant answered without loading the skill, so without the passport. ChatGPT, Codex and Claude apps: NOT_RUN.
+
 ## 0.13.0 source (2026-12-23)
 
 Claude Code cloud container. `tools/live_check.py`: 21 of 28 sources searched and verified a file. Not complete from this address: `commons` and `sfxmint` (429), `loc` (429 challenge), `finna` (403 challenge), `smk` and `incompetech` (connection reset), `jukebox` (timeout; it worked earlier the same day). "Old paper texture in 4K": Paper006 4K-JPG, 71,906,551 bytes, 6 images decoded. The README contact sheet is a real `sheet` output. Home connection, ChatGPT, Codex and Claude apps: NOT_RUN. `python3 tools/check.py`: see the commit.
