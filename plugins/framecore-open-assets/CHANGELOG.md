@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.1, 2026-12-23
+
+Trigger: a fresh-eyes check of all five plugins (owner request 2026-12-23).
+
+- The plugin description says in plain words what you get, and ends like the other companions': "Works standalone or as Creative Studio's asset companion."
+- No change to the sources, the skill or the licence rules.
+
 ## 0.15.0, 2026-12-23
 
 Trigger: owner request 2026-12-23 to compare the plugins with similar ones and bring in what is good. The comparison showed two gaps: no 3D models and no orchestra.
