@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.13.0, 2026-12-23
+
+Trigger: owner request 2026-12-23 to review Open Assets as a new user and make it work better. Every example of the welcome was run for real; two of the findings were broken results, not wording.
+
+- Fix: every Met Museum download failed with `unapproved_host`. The museum now serves its images from `images2.metmuseum.org`; that host is allowed.
+- Fix: "old paper texture in 4K", the first example of the welcome, returned paintings and planks. Words such as texture, photo, icon, 4K and of are no longer sent to ambientCG, which requires every word, and the noun decides when nothing matches the whole phrase. The same request now returns paper surfaces.
+- The file limit is 96 MiB instead of 64 MiB, with a longer time limit for large files: a 4K paper package (72 MB) was refused.
+- New `search --brief` and `status --brief`: a short text list instead of the full record (a federated search for "old paper": 2.6 KB instead of 38 KB). The signed result file is unchanged.
+- New `sheet`: a numbered contact sheet of up to 16 results, so a person can choose by eye. Previews are for choosing only and carry no asset record. Textures show their colour map.
+- `--provider all` orders the merged results: eligible before blocked, title matches first.
+- Fix: PhyloPic reported a failure when it had no match. Wellcome filled the list with works still in copyright; it now asks only for CC0, public-domain and CC BY items and offers the full-size JPEG.
+- The skill has a table from need to source, and the README and installation guide are written for ordinary users.
+- Maintainers: `tools/live_check.py` runs one real search and verify per source.
+- Checks: `tools/check.py`; live check from Claude Code cloud, 21 of 28 sources complete. Commons, Library of Congress photographs, Finna, SMK, Incompetech and SFXMint refused this cloud address and the National Jukebox timed out once; from a home connection NOT_RUN. ChatGPT, Codex and Claude apps: NOT_RUN.
+
 ## 0.12.0, 2026-12-22
 
 Trigger: owner request 2026-12-22 to evaluate Open Assets. A live check of all 29 sources and six ordinary asset jobs showed one job that ended without a file: Wikimedia Commons answered 429 to a cloud address, was asked three times and the job stopped with a question.

@@ -23,7 +23,7 @@ The imported package test expects a marketplace two directories above the plugin
 
 Keep the registry, adapter, supported categories, provider dossier and tests consistent. Verify official API and rights information before enabling a provider; record source URLs and review dates. Do not turn metadata licences into image/audio/video permission. Preserve request limits, host verification, provenance, rights gates and failure reporting.
 
-Do not commit assets downloaded during tests, credentials, signed readiness records, caches or user content. Live provider tests require task-specific authorization and should write outside the repository. Describe the actual host and observed limits instead of treating a fixture test as a live success.
+Do not commit assets downloaded during tests, credentials, signed readiness records, caches or user content. Before a release run `python3 tools/live_check.py`: one real search and verify per source, about a minute, files outside the repository. Describe the actual host and observed limits instead of treating a fixture test as a live success.
 
 ## Release checklist
 
@@ -32,7 +32,8 @@ Do not commit assets downloaded during tests, credentials, signed readiness reco
 3. Update the plugin changelog, relevant documentation and meaningful regression tests.
 4. Run `python3 tools/check.py` and build the single-plugin ZIP. Review the diff and archive inventory.
 5. Commit, push the branch and merge its pull request on green CI. After the merge, `.github/workflows/release.yml` creates the tag and the GitHub release on green CI; no manual tag is needed.
-6. When a ChatGPT Work update is requested, inspect the currently installed release through Plugin Creator, reconcile changes and update its existing plugin identity with `expected_release_id`. Read back affected source and preserve unrelated metadata and visibility.
+6. When a hosted ChatGPT update is requested, inspect the currently installed release through Plugin Creator, reconcile changes and update its existing plugin identity with `expected_release_id`. Read back affected source and preserve unrelated metadata and visibility.
 7. Creative Studio no longer maintains its own copy of this plugin; its registry points to this repository. Never install two copies into the same host.
+8. After the merge, raise Creative Studio's pin of this repository.
 
-GitHub commits do not automatically update a Plugin Creator installation. Future releases should also replace the imported historical repository URLs with this repository's URL as part of the coordinated plugin version change.
+GitHub commits do not automatically update a Plugin Creator installation.

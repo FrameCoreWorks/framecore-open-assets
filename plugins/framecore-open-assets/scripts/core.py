@@ -17,11 +17,11 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-VERSION = '0.12.0'
+VERSION = '0.13.0'
 ROOT = Path(__file__).resolve().parents[1]
 CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/'
 PDM = 'https://creativecommons.org/publicdomain/mark/1.0/'
-MAX_FILE = 64 * 1024 * 1024
+MAX_FILE = 96 * 1024 * 1024
 COOLDOWN = 15 * 60  # seconds a provider is left alone after a 429 or a challenge
 REGISTRY = json.loads((ROOT / 'providers.json').read_text())
 PROXY_DENIAL = re.compile(r'Tunnel connection failed: 40[37]')
@@ -214,7 +214,7 @@ class Client:
                             break
                         chunks.append(part)
                         size += len(part)
-                        if size > cap or time.monotonic() - start > 60:
+                        if size > cap or time.monotonic() - start > (60 if cap <= 16 * 1024 * 1024 else 180):
                             raise Refused('size_or_time_limit', 'Response exceeded its byte or time budget')
                     body = b''.join(chunks)
                     event.update({'bytes': size, 'sha256': hashlib.sha256(body).hexdigest()})
@@ -323,6 +323,19 @@ def match_words(text):
 
 def query_terms(query):
     return list(dict.fromkeys(match_words(query)))
+
+
+# Words that name the medium or its quality rather than the subject, and small joining words; sources rarely repeat them in titles.
+MEDIUM_WORDS = {'texture', 'textures', 'material', 'seamless', 'photo', 'photos', 'photograph', 'picture', 'pictures',
+                'image', 'images', 'icon', 'icons', 'sound', 'sounds', 'effect', 'effects', 'sfx', 'music', 'video',
+                'footage', 'font', 'fonts', 'free', 'hd', '2k', '4k', '8k', 'resolution',
+                'a', 'an', 'the', 'in', 'of', 'for', 'with', 'and', 'on'}
+
+
+def core_terms(query):
+    """The query words that name the subject; all of them when nothing else is left."""
+    terms = query_terms(query)
+    return [t for t in terms if t not in MEDIUM_WORDS] or terms
 
 
 def match_score(terms, *texts):

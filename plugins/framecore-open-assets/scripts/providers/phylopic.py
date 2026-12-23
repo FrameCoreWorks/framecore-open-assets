@@ -8,6 +8,8 @@ ACCEPT = 'application/vnd.phylopic.v2+json'
 def search(client, query, category, limit):
     index = client.json(endpoint(API + '/nodes', filter_name=query),
                         'Discover the current PhyloPic build before requesting a paginated list', ACCEPT)
+    if index.get('totalItems') == 0:
+        return []  # page 0 of an empty list answers 404, which is not a failure of the provider
     data = client.json(endpoint(API + '/nodes', build=int(index['build']), filter_name=query, page=0, embed_items='true'),
                        'Test a page pinned to the API-returned current build instead of an unpinned page', ACCEPT)
     out = []

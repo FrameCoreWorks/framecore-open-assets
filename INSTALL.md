@@ -1,74 +1,45 @@
-# Installation and local use
+# Install FrameCore Open Assets
 
-This repository contains only FrameCore Open Assets. Creative Studio, FrameCut and FrameCore Works Toolbox are optional integrations; this plugin never requires or calls them.
+This is the complete installation procedure for the assistant performing a user-requested installation. Open Assets is one plugin with one skill, `open-assets`. Creative Studio, FrameMotion, FrameCut and Toolbox are optional; Open Assets never requires or calls them.
+
+## Paste this prompt
+
+Paste the repository link into the assistant with one sentence, in any language. The same sentence works in Claude Code, Codex and ChatGPT:
+
+```text
+Install FrameCore Open Assets for me from
+https://github.com/FrameCoreWorks/framecore-open-assets
+Read its installation guide for this app first, then explain each step in plain words.
+```
+
+The request is the installation consent. The assistant follows the section for its host below, says in one plain sentence what each step does, shows no command unless asked, and afterwards runs [the first check](#the-first-check). Look for an existing installation first and update it instead of creating a second copy.
 
 ## Requirements
 
-- Python 3.10 or newer and a shell/code execution tool.
-- Pillow for decoding images and texture packages.
-- FFmpeg and FFprobe for decoding audio/video.
-- Network access to the selected provider's documented domains for live requests. `runtime.py reach` checks it; in a cloud container follow [Running Open Assets in a cloud container](docs/CLOUD_NETWORK.md).
+- Python 3.10 or newer and a shell or code execution tool.
+- Pillow for images and texture packages; FFmpeg and FFprobe for audio and video. Install missing ones only with the user's yes.
+- Network access to the sources. In a cloud container follow [Running Open Assets in a cloud container](docs/CLOUD_NETWORK.md).
 
-Run the bundled `status` command before sourcing media. Install missing dependencies only with the user's authorization. Tests and packaging need the versions listed in `requirements-dev.txt`; FFmpeg is not needed for the existing offline test suite.
+## The first check
 
-## ChatGPT Work
+Run `runtime.py status --brief` from the installed plugin (it makes no network request) and tell the user in one sentence what works here. In a cloud session also run `runtime.py reach`, which shows the sources this environment lets through and the addresses to allow for the rest. Then offer one example search.
 
-Before you start: ChatGPT Work saves plugins only through OpenAI's own **Plugin Creator**, which a new user often does not have yet. Install it once: side menu > **Plugins** (Wtyczki) > **Search plugins** (Wyszukaj wtyczki) > `Plugin Creator` > the one by **OpenAI** (not look-alikes such as "Plugin Creator Plus") > **+** or **Install**. Then, in a new Work conversation, type `@`, select **Plugin Creator** from the menu (it shows as **@Plugin Creator**) and paste the request. Codex needs nothing extra: Plugin Creator is built in there as `$plugin-creator`. An assistant without Plugin Creator's create and update tools in the conversation saves nothing and gives the user these steps instead.
+## Claude Code
 
-1. Build the single-plugin archive with `python3 tools/package.py` where code execution has this repository; otherwise build it from files read as text ([Update without a ZIP](#update-without-a-zip-owner-decision-2026-10-29)). Never ask the user to upload a ZIP.
-2. In Plugin Creator, resolve any existing **FrameCore Open Assets** plugin before saving. Inspect its current release and files. Update that existing identity with its current release guard; create a new plugin only when the user wants an installation and none exists.
-3. Give Plugin Creator the generated ZIP from code execution, not a ZIP of the whole repository. Verify the returned release, component diagnostics and stored file contents.
-4. Resolve the installed `open-assets` skill in the actual host, then run its runtime `status`.
+Run inside Claude Code:
 
-The hosted release imported into this repository is 0.2.1 (receipt in `provenance/`). Source 0.9.1 updates that existing identity with its release guard; never create a duplicate. After the hosted update, read back the stored files and record a new receipt.
+```text
+/plugin marketplace add FrameCoreWorks/framecore-open-assets
+/plugin install framecore-open-assets@framecore-open-assets
+```
 
-Ordinary ChatGPT without code execution or permitted network access can plan the work but cannot execute the CLI. Work execution evidence does not establish readiness in another host.
+The marketplace name is `framecore-open-assets`; it contains exactly one plugin with the same technical name. Creative Studio's marketplace carries the same plugin as `framecore-open-assets@framecore-works`; install it from one marketplace only. If both copies are installed, both stay enabled (observed with Claude Code 2.1.316 on 2026-10-31 for Toolbox), so remove one with `claude plugin uninstall framecore-open-assets@framecore-open-assets`.
 
-## Update without a ZIP (owner decision 2026-10-29)
+After installation, resolve its installed runtime and run `status`. Use `--host claude_code` for actual Claude Code execution. The official [marketplace documentation](https://code.claude.com/docs/en/plugin-marketplaces) describes repository and local-path installation.
 
-Installation and updates run on their own: never download a release ZIP, never ask the owner to attach or upload a
-file. What ChatGPT Work's tools allow (attempts of 2026-10-30): Plugin Creator's `create_plugin` and `update_plugin`
-take only `archive`, an absolute path to a ZIP in code execution (a data URL is refused with `INVALID_ARGUMENT`);
-code execution has no network (github.com does not resolve); the GitHub connector returns file text to the model
-but writes no file into code execution. So the model itself writes each file's text into code execution, checks
-it against the git blob hashes and zips it there:
+## Claude apps
 
-A failed or blocked download in code execution is expected in Work and is never a reason to stop (owner report
-2026-11-06: an update stopped at "the environment could not download the GitHub files"): copy each file's text from
-the connector into code cells yourself. A manifest that the saved plugin extends with private host settings is
-merged: set only the keys that changed between OLD and NEW (usually `version`), keep the rest, and check it by its
-`version` instead of its blob hash.
-
-1. Resolve `main` to one full commit. List `plugins/framecore-open-assets/` recursively at that commit through the connector; each
-   entry carries its git blob `sha` and `size` (NEW). Search Plugin Creator's saved plugins for FrameCore Open
-   Assets: none means a first installation; otherwise this is an update of that identity (list the commit that released the saved
-   version, the commit named "Open Assets <version>" in the history, as OLD).
-2. Choose the files: a first installation takes every file; an update takes every path whose NEW hash differs from
-   OLD or that is new, deletes the paths in OLD but not in NEW, and merges any private edit by hand.
-   The plugin's `tests/` folder (20 files, 108 KB) is not needed at run time and may be left out (46 files and
-   141 KB remain).
-3. Read each chosen file through the connector and write its exact text in code execution under
-   `/mnt/data/open-assets/<path>` (`pathlib.Path(...).write_text(text, encoding='utf-8')`; for a long file several
-   cells that append in order). Keep every character, including the final newline. Write
-   `/mnt/data/expect.json` as {path: git blob sha} for the chosen files, copied from NEW.
-4. Check and zip in one cell; it writes the ZIP only when every file matches:
-
-   ```python
-   import hashlib,json,pathlib,zipfile
-   R=pathlib.Path('/mnt/data/open-assets');E=json.load(open('/mnt/data/expect.json'))
-   bad=[p for p,h in E.items() if not (R/p).is_file() or hashlib.sha1(b'blob %d\0'%len(d:=(R/p).read_bytes())+d).hexdigest()!=h]
-   print('BAD',bad) if bad else print('OK',len(E))
-   if not bad:
-       with zipfile.ZipFile('/mnt/data/open-assets.zip','w',zipfile.ZIP_DEFLATED) as z:[z.write(R/p,p) for p in sorted(E)]
-   ```
-
-   For each path in `BAD`, read the file again from the connector and rewrite it unchanged; never patch it by guess.
-5. First installation: `create_plugin(archive="/mnt/data/open-assets.zip")`. Update: `update_plugin` with the same
-   archive, the delete paths and the current release guard; an update overlays the saved release, so a ZIP of only
-   the changed files is enough. Read back the saved manifests and skill, and report save and checks separately.
-
-Where code execution can read the whole repository (a host with network), the repository's own package script, or
-`hosted_update.py plan` and `pack`, build the same archive directly.
+With Creative Studio, turn on **FrameCore Open Assets** in Studio's marketplace (`FrameCoreWorks/framecore-works-creative-studio`); the apps do not install companion plugins by themselves. Without Studio: **Customize > Plugins > Add > Add marketplace**, enter `FrameCoreWorks/framecore-open-assets` and turn on **FrameCore Open Assets**. Use one marketplace, not both, or the plugin appears twice. Account policy and available code/network tools determine whether the runtime can execute. Use `--host claude_apps` only for execution in a Claude app. This repository does not claim that an app installation or runtime was tested.
 
 ## Codex
 
@@ -95,22 +66,44 @@ The helper makes no network requests. It copies the complete plugin into the bun
 
 After installation, run `python3 "<bundle-dir>/scripts/runtime.py" status --host codex` (only when actually running in Codex; plain `status` reports every host). Direct CLI use also works in a local checkout with the requirements above.
 
-## Claude Code
+## ChatGPT
 
-For users with access to this GitHub repository, run inside Claude Code:
+<a id="chatgpt-work"></a>
 
-```text
-/plugin marketplace add FrameCoreWorks/framecore-open-assets
-/plugin install framecore-open-assets@framecore-open-assets
-```
+ChatGPT saves plugins only through OpenAI's own **Plugin Creator**, which a new user often does not have yet. Install it once: side menu > **Plugins** (Wtyczki) > **Search plugins** (Wyszukaj wtyczki) > `Plugin Creator` > the one by **OpenAI** (not look-alikes such as "Plugin Creator Plus") > **+** or **Install**. Then, in a new conversation in Work mode, type `@`, select **Plugin Creator** from the menu and paste the request. An assistant without Plugin Creator's create and update tools in the conversation saves nothing and gives the user these steps instead.
 
-The marketplace name is `framecore-open-assets`; it contains exactly one plugin with the same technical name. Creative Studio's marketplace carries the same plugin as `framecore-open-assets@framecore-works`; install it from one marketplace only. If both copies are installed, both stay enabled (observed with Claude Code 2.1.316 on 2026-10-31 for Toolbox), so remove one with `claude plugin uninstall framecore-open-assets@framecore-open-assets`. You can also add an authenticated local checkout as the marketplace. A private repository requires GitHub access in the installing environment.
+Never ask the user to download, attach or upload a ZIP. `create_plugin` and `update_plugin` take only `archive`, a path to a ZIP in code execution, and code execution there has no network; the GitHub connector returns file text to the model but writes no file. A failed download in code execution is therefore expected and no reason to stop: copy the files' text from the connector into code cells, check them against the git blob hashes and zip them there. A saved manifest that carries private host settings is merged: change only the keys that differ between OLD and NEW (usually `version`) and check it by its `version`.
 
-After installation, resolve its installed runtime and run `status`. Use `--host claude_code` for actual Claude Code execution. The official [marketplace documentation](https://code.claude.com/docs/en/plugin-marketplaces) describes repository and local-path installation.
+1. Resolve `main` to one full commit. List `plugins/framecore-open-assets/` recursively at that commit through the connector; each
+   entry carries its git blob `sha` and `size` (NEW). Search Plugin Creator's saved plugins for FrameCore Open
+   Assets: none means a first installation; otherwise this is an update of that identity (list the commit that released the saved
+   version, the commit named "Open Assets <version>" in the history, as OLD).
+2. Choose the files: a first installation takes every file; an update takes every path whose NEW hash differs from
+   OLD or that is new, deletes the paths in OLD but not in NEW, and merges any private edit by hand.
+   The plugin's `tests/` folder is not needed at run time and may be left out.
+3. Read each chosen file through the connector and write its exact text in code execution under
+   `/mnt/data/open-assets/<path>` (`pathlib.Path(...).write_text(text, encoding='utf-8')`; for a long file several
+   cells that append in order). Keep every character, including the final newline. Write
+   `/mnt/data/expect.json` as {path: git blob sha} for the chosen files, copied from NEW.
+4. Check and zip in one cell; it writes the ZIP only when every file matches:
 
-## Claude apps
+   ```python
+   import hashlib,json,pathlib,zipfile
+   R=pathlib.Path('/mnt/data/open-assets');E=json.load(open('/mnt/data/expect.json'))
+   bad=[p for p,h in E.items() if not (R/p).is_file() or hashlib.sha1(b'blob %d\0'%len(d:=(R/p).read_bytes())+d).hexdigest()!=h]
+   print('BAD',bad) if bad else print('OK',len(E))
+   if not bad:
+       with zipfile.ZipFile('/mnt/data/open-assets.zip','w',zipfile.ZIP_DEFLATED) as z:[z.write(R/p,p) for p in sorted(E)]
+   ```
 
-If the workspace supports repository marketplaces, add this repository and select **FrameCore Open Assets**. Account policy and available code/network tools determine whether the runtime can execute. Use `--host claude_apps` only for execution in a Claude app. This repository does not claim that an app installation or runtime was tested.
+   For each path in `BAD`, read the file again from the connector and rewrite it unchanged; never patch it by guess.
+5. First installation: `create_plugin(archive="/mnt/data/open-assets.zip")`. Update: `update_plugin` with the same
+   archive, the delete paths and the current release guard; an update overlays the saved release, so a ZIP of only
+   the changed files is enough. Read back the saved manifests and skill, and report save and checks separately.
+
+Where code execution can read the whole repository (a host with network), `tools/package.py`, or `tools/hosted_update.py plan` and `pack`, build the same archive directly.
+
+After the save, resolve the installed `open-assets` skill in the actual host and run [the first check](#the-first-check). Ordinary ChatGPT without code execution can plan a search but cannot run it.
 
 ## Direct CLI use
 

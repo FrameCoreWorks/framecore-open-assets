@@ -34,7 +34,8 @@
     ],
     "allowed_domains": [
       "collectionapi.metmuseum.org",
-      "images.metmuseum.org"
+      "images.metmuseum.org",
+      "images2.metmuseum.org"
     ],
     "min_interval_seconds": 1,
     "sources_read": "2026-10-27",
