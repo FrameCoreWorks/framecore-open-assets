@@ -31,7 +31,8 @@ class InstallCodex(unittest.TestCase):
     def test_renamed_entry_blocks_duplicate_before_any_write(self):
         entry = self.base / 'skills/other/SKILL.md'
         entry.parent.mkdir(parents=True)
-        for name in ('name: open-assets', '"name": "open-assets" # local', "'name': 'open-assets'"):
+        for name in ('name: open-assets', '"name": "open-assets" # local', "'name': 'open-assets'",
+                     'name: >-\n  open-assets', 'name: |-\n  open-assets', 'name:\n  open-assets'):
             text = '---\n' + name + '\n---\nKeep my work.'
             entry.write_text(text)
             for action in ('plan', 'install'):

@@ -43,12 +43,25 @@ def check_identity(skills, name):
         lines = path.read_text(encoding='utf-8-sig').splitlines()
         if not lines or lines[0].strip() != '---':
             continue
-        for line in lines[1:]:
+        for index, line in enumerate(lines[1:], 1):
             if line.strip() in ('---', '...'):
                 break
             match = re.match(r"""^(?:name|"name"|'name')\s*:\s*(.*)$""", line)
             if match:
                 value = re.split(r'\s+#', match[1], maxsplit=1)[0].strip()
+                # A single-line skill ID may be on the next line, including in a YAML block scalar.
+                if not value or value.startswith(('#', '>', '|')):
+                    block = value.startswith(('>', '|'))
+                    tail = (row for row in lines[index + 1:] if row.strip() and not row.lstrip().startswith('#'))
+                    following = next(tail, '')
+                    if not following.startswith((' ', '\t')):
+                        continue
+                    value = following.strip()
+                    if block:
+                        if value == name:
+                            raise ValueError(f'Existing skill identity {name} in {path}. Inspect it before installing.')
+                        continue
+                    value = re.split(r'\s+#', value, maxsplit=1)[0].strip()
                 if value.startswith('"'):
                     value = json.loads(value)
                 elif value.startswith("'") and value.endswith("'"):
