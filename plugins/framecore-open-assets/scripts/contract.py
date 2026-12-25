@@ -77,7 +77,7 @@ def validate(document, kind):
 # Policy refusals are deliberate gates, not malfunctions; missing local tools block the host.
 REFUSED = {'rights_blocked', 'policy_hold', 'unknown_provider', 'unsafe_url', 'unapproved_host', 'host_not_verified',
            'host_mismatch', 'package_output', 'output_exists', 'input_limit', 'unsupported_category', 'invalid_model',
-           'missing_hypothesis', 'invalid_index', 'result_size', 'daily_quota', 'untrusted_result', 'stale_result',
+           'missing_hypothesis', 'invalid_index', 'empty_results', 'result_size', 'daily_quota', 'untrusted_result', 'stale_result',
            'size_limit', 'provider_mismatch'}
 BLOCKED = {'decoder_missing', 'network_blocked'}
 

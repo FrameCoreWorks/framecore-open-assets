@@ -28,6 +28,21 @@ class InstallCodex(unittest.TestCase):
         return install_codex.run(action, self.plugin, self.base / 'skills',
                                  bundle or self.base / 'bundle', self.commit)
 
+    def test_renamed_entry_blocks_duplicate_before_any_write(self):
+        entry = self.base / 'skills/other/SKILL.md'
+        entry.parent.mkdir(parents=True)
+        for name in ('name: open-assets', '"name": "open-assets" # local', "'name': 'open-assets'"):
+            text = '---\n' + name + '\n---\nKeep my work.'
+            entry.write_text(text)
+            for action in ('plan', 'install'):
+                with self.subTest(name=name, action=action), self.assertRaisesRegex(ValueError, 'identity'):
+                    self.run_install(action)
+                self.assertEqual(entry.read_text(), text)
+                self.assertFalse((self.base / 'bundle').exists())
+                self.assertFalse((self.base / 'skills/open-assets').exists())
+        entry.write_text('---\nname: other\n---\nname: open-assets')
+        self.assertEqual(self.run_install('plan')['status'], 'READY')
+
     def test_plan_install_repeat_and_verify(self):
         self.assertEqual(self.run_install('plan')['status'], 'READY')
         self.assertFalse((self.base / 'skills').exists())

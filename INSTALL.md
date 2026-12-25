@@ -43,6 +43,8 @@ With Creative Studio, turn on **FrameCore Open Assets** in Studio's marketplace 
 
 ## Codex
 
+Check the user's ChatGPT Work account, enabled plugins and native skills first. Account copies can be absent from `codex plugin list`. Keep one route per plugin. If a copy exists, update it through its current route. Inspect local edits and get the user's approval before removing a duplicate.
+
 Where Codex has its own plugin manager (`codex plugin marketplace --help` prints its commands; Codex CLI 0.166.0, checked 2026-10-31), install from Creative Studio's marketplace, which pins this plugin:
 
 ```sh

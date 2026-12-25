@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.15.2, 2026-12-25
+
+Trigger: the owner's full review of the plugins (Codex GPT-6.3 Astra analysis, reviewed patch by patch).
+
+- Setup checks for an existing Open Assets skill under another folder name before installing.
+- Other plugins can tell which four commands can return a task report.
+- An invalid picture choice keeps the original list and gives a next step without switching sources.
+
 ## 0.15.1, 2026-12-23
 
 Trigger: a fresh-eyes check of all five plugins (owner request 2026-12-23).

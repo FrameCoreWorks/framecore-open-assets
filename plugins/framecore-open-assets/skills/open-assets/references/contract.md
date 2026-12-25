@@ -51,7 +51,7 @@ asset licence/attribution block, decode and hash evidence, warnings, errors and 
 (listening or visual review, reading the licence page). `status` is `succeeded`, `refused` (a policy or
 rights gate), `blocked` (missing decoder) or `failed`. Without `--task-id` the envelope is marked
 `standalone`. The envelope path must be new and outside the package; it is checked before any request.
-Callers find the operations and flags in [capabilities.json](../../../capabilities.json).
+Callers use `envelope_operations` for task results and `operations` for the full CLI list in [capabilities.json](../../../capabilities.json).
 
 A `--technical-only` verification proves transport and decoding only. It never unlocks a later
 production `download` for that host, provider and category.
@@ -76,7 +76,7 @@ Exit 0 means the command completed, not that every result is commercially cleare
 JSON with `status`, `error`, `message`, request `trace` and `next_action`. The complete error codes:
 
 - Request and policy: `unknown_provider`, `policy_hold`, `invalid_model`, `missing_hypothesis`,
-  `input_limit`, `unsupported_category`, `invalid_index`, `host_mismatch`, `host_not_verified`,
+  `input_limit`, `unsupported_category`, `invalid_index`, `empty_results`, `host_mismatch`, `host_not_verified`,
   `rights_blocked`, `daily_quota`, `busy`.
 - Provenance and outputs: `untrusted_result`, `stale_result`, `result_size`, `output_exists`,
   `package_output`, `provider_mismatch`.

@@ -198,7 +198,7 @@ class Envelope(unittest.TestCase):
         self.assertIn('Envelope not written', err.getvalue())
 
     def test_deliberate_gates_map_to_refused(self):
-        for kind in ('size_limit', 'provider_mismatch', 'rights_blocked'):
+        for kind in ('size_limit', 'provider_mismatch', 'rights_blocked', 'empty_results'):
             self.assertEqual(contract.status_for(kind), 'refused')
 
 class Contract(unittest.TestCase):
@@ -229,6 +229,17 @@ class Contract(unittest.TestCase):
             self.assertIn(f"'{flag}'", parser_source)
         categories = sorted({c for row in core.REGISTRY.values() for c in row['categories']})
         self.assertEqual(sorted(cap['categories']), categories)
+
+    def test_envelope_operations_match_the_live_parser(self):
+        cap = json.loads((PLUGIN / 'capabilities.json').read_text())['capabilities'][0]
+        supported = []
+        for op in cap['operations']:
+            with contextlib.redirect_stdout(io.StringIO()) as output, self.assertRaises(SystemExit) as end:
+                runtime.main([op, '--help'])
+            self.assertEqual(end.exception.code, 0)
+            if '--envelope-out' in output.getvalue():
+                supported.append(op)
+        self.assertEqual(cap['envelope_operations'], supported)
 
     def test_every_refusal_code_is_documented(self):
         codes = set()
