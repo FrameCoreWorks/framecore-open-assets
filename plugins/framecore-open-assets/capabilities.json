@@ -16,6 +16,7 @@
       "providers": "providers.json",
       "requirements": {"python": ">=3.10", "images": "Pillow", "audio_video": "ffprobe and ffmpeg", "api_keys": "none"},
       "network": {"status": "none", "domains": "none", "reach": "connection to port 443 of each provider host, no HTTP request", "search_download": "public HTTPS provider APIs listed in providers.json"},
+      "envelope_operations": ["status", "search", "verify", "download"],
       "envelope_flags": ["--envelope-out", "--task-id", "--requester", "--owner"]
     }
   ]

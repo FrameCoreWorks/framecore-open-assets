@@ -230,6 +230,17 @@ class Contract(unittest.TestCase):
         categories = sorted({c for row in core.REGISTRY.values() for c in row['categories']})
         self.assertEqual(sorted(cap['categories']), categories)
 
+    def test_envelope_operations_match_the_live_parser(self):
+        cap = json.loads((PLUGIN / 'capabilities.json').read_text())['capabilities'][0]
+        supported = []
+        for op in cap['operations']:
+            with contextlib.redirect_stdout(io.StringIO()) as output, self.assertRaises(SystemExit) as end:
+                runtime.main([op, '--help'])
+            self.assertEqual(end.exception.code, 0)
+            if '--envelope-out' in output.getvalue():
+                supported.append(op)
+        self.assertEqual(cap['envelope_operations'], supported)
+
     def test_every_refusal_code_is_documented(self):
         codes = set()
         for path in (PLUGIN / 'scripts').rglob('*.py'):
