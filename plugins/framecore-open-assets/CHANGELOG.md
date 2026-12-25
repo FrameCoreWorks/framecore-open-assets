@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.3, 2026-12-25
+
+- The Codex installer reads a skill name written on the line after its key, so it no longer installs a second copy.
+
 ## 0.15.2, 2026-12-25
 
 Trigger: the owner's full review of the plugins (Codex GPT-6.3 Astra analysis, reviewed patch by patch).

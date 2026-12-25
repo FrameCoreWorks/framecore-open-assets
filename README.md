@@ -2,7 +2,7 @@
 
 Free media for your projects in **Claude, Codex and ChatGPT**, maintained by FrameCore Works. Say what you need, for example "old paper texture in 4K" or "calm music for a 30 s reel": Open Assets searches museums, archives and open libraries, shows you what it found, checks the licence, and saves the file you choose together with the author's credit. No accounts and no API keys.
 
-**Current plugin version: 0.15.2.** Open Assets is a complete standalone plugin. It also works as the asset companion of [FrameCore Works Creative Studio](https://github.com/FrameCoreWorks/framecore-works-creative-studio): Studio keeps the brief and the final review, Open Assets finds and saves the files, and FrameMotion, FrameCut and Toolbox use them with their source records through the shared `framecore-task-result/1` contract.
+**Current plugin version: 0.15.3.** Open Assets is a complete standalone plugin. It also works as the asset companion of [FrameCore Works Creative Studio](https://github.com/FrameCoreWorks/framecore-works-creative-studio): Studio keeps the brief and the final review, Open Assets finds and saves the files, and FrameMotion, FrameCut and Toolbox use them with their source records through the shared `framecore-task-result/1` contract.
 
 **Install:** paste this repository's link into your assistant and ask it to install Open Assets; see [Installation](INSTALL.md) for each host.
 
