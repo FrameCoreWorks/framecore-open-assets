@@ -1,6 +1,6 @@
 ---
 name: open-assets
-description: Find and download free images, illustrations, textures, silhouettes, 3D models, audio, music, sound effects and video through documented public APIs without accounts or keys. Use for asset sourcing, licence and attribution records, provider readiness, and media handoffs to Creative Studio, Toolbox or other editors, standalone or from a caller's task envelope. Check provider, asset and host eligibility separately; explain category gaps and actual request failures.
+description: "Find ready-made pictures, small icons, photos, illustrations, textures, 3D models, music, sound effects and video that are free to use, each with its licence checked. Load whenever the user asks you to find an image, icon, photo or sound, even one, or needs something nobody can object to. Public sources without accounts or keys, with licence and attribution records. Works standalone or for Creative Studio, Toolbox and other editors."
 ---
 
 # FrameCore Open Assets

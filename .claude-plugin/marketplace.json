@@ -10,7 +10,7 @@
       "name": "framecore-open-assets",
       "source": "./plugins/framecore-open-assets",
       "description": "Free photos, illustrations, textures, 3D models, video, music and sound, each with a checked licence and a credit record. Works standalone or as Creative Studio's asset companion.",
-      "version": "0.15.3",
+      "version": "0.15.4",
       "category": "productivity"
     }
   ]

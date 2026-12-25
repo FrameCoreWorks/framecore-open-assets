@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.4, 2026-12-25
+
+Trigger: a fresh-install test in which Open Assets did not start when a user asked for "small pictures" for a shop basket.
+
+- Open Assets starts when someone asks in plain words for one icon, picture, photo or sound.
+
 ## 0.15.3, 2026-12-25
 
 - The Codex installer reads a skill name written on the line after its key, so it no longer installs a second copy.
