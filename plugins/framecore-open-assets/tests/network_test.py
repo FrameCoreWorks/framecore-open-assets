@@ -135,6 +135,13 @@ class Network(unittest.TestCase):
         self.assertTrue(result['advice'])
         self.assertNotIn('.archive.org', [c.args[0] for c in probed.call_args_list])
 
+    def test_unreachable_is_not_evidence_of_a_policy_block(self):
+        with patch.object(runtime, 'probe', return_value='unreachable'):
+            result = runtime.reach(['kaykit'])
+        self.assertEqual(result['ready_providers'], [])
+        self.assertEqual(result['providers']['kaykit']['state'], 'unreachable')
+        self.assertIn('does not establish', result['advice'])
+
     def test_reach_skips_wildcards_and_reports_open_network(self):
         with patch.object(runtime, 'probe', return_value='reachable') as probed:
             code, out = self.run_cli('reach', '--provider', 'librivox')

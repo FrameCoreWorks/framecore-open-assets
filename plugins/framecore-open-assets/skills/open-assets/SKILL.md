@@ -55,6 +55,8 @@ Examples:
 Tell me what you are looking for and what it will be used for.
 <!-- welcome:end -->
 
+A reply of 1–4 to this welcome picks the matching example. Keep the requested details and ask for the intended use if missing. Search separately for each item in a pair. A new task or result list replaces the welcome numbers. A choice never grants licence or installation consent.
+
 Resolve `<runtime>` as this plugin's `../../scripts/runtime.py` relative to this skill directory.
 Resolve installed paths from the actual host, never from another machine or a remembered path.
 Read [the contract](references/contract.md) for outputs, rights gates and handoffs, and
@@ -71,18 +73,25 @@ audio/video are the runtime requirements. Never claim a missing decoder passed.
 Use the actual host label: `chatgpt_work`, `claude_code`, `claude_apps` or `codex`; supply the actual
 model identifier in `--model`. These are declarations, not host detection. Do not run a command in
 Work and label its result Claude. A shell running in a Claude app is distinct from Claude Code.
-With no code execution or permitted network, explain the missing capability and provide a sourcing
-plan or commands. Do not claim a search/download ran. Ask before changing route.
+Without code execution, offer a sourcing plan. Ask before changing route.
 
-Before the first search in a session, run `python3 <runtime> reach --provider <each planned provider>`.
-It only opens a connection to each provider host (no HTTP request) and is needed most in cloud and
+Only `kaykit` and `polygonalmind` in this workflow may be searched offline for model names.
+With local execution, use `search --brief` for one such provider and `--category models` as below.
+These bundled indexes require no connection. Never use `all` offline. Label any match as a local
+candidate only. Colour and availability may be unknown. Keep candidates out of project deliveries.
+Without network access stop there. No preview, verification or download is implied.
+
+Before the first online operation for each provider (including a sheet), run
+`python3 <runtime> reach --provider <each planned provider>`. Read each provider state.
+Overall `blocked` means none are ready. An unreachable address alone gives no cause.
+The probe only opens a connection to each provider host (no HTTP request) and is needed most in cloud and
 sandboxed containers, whose network policy often blocks these hosts. A `blocked` provider, or a
-`network_blocked` error from a search, means this environment refused the connection: do not search
-it or retry. Say so in one or two sentences, then offer the three ways on: (1) allow the hosts that
+`network_blocked` error from a search, means this environment refused the connection: make no further
+network requests to it. Say so in one or two sentences, then offer the three ways on: (1) allow the hosts that
 `python3 <runtime> domains` prints, one per line (in a Claude Code cloud project: Project settings,
 Cloud environment, Add cloud environment, Network access Custom, keep the package-manager box ticked,
 paste them into Allowed domains); (2) run the task on a computer with open internet; (3) continue with
-the user's own files or assets made in code. Search only `ready_providers`; never claim a blocked one ran.
+the user's own files or assets made in code. Use only `ready_providers` online. Report which searches actually ran.
 
 Use a writable state directory outside the installed package; the default is `~/.framecore-open-assets`.
 Its cache, pacing locks, daily quota and signed readiness evidence are local to this host. A new or
@@ -154,6 +163,8 @@ sheet, open it, drop what does not fit the brief and show the user the sheet wit
 ```bash
 python3 <runtime> sheet --host claude_code --model <actual-model> --results /project/assets/met-results.json --out /project/assets/met-sheet.jpg
 ```
+
+Keep the original # labels, including #0, alongside the titles even on a filtered sheet. Keep the signed results file together with the `shown` order returned by `sheet`. “First” means the first displayed item. A literal # refers to that displayed label. Ask by title if a bare number is ambiguous, missing or stale. Keep the source for local errors such as an occupied filename or missing decoder.
 
 Numbers on the sheet are the result indexes for `verify` and `download`. It fetches the smallest rendition of up to 16
 results (`--items 0,3,5` picks some), skips blocked ones and lists what it could not draw. 3D models are drawn by the runtime in flat colours: judge the shape, not the texture. It is for choosing only: never

@@ -97,6 +97,55 @@ class Present(unittest.TestCase):
         code, out, get = self.sheet()
         self.assertEqual((code, out['error']), (2, 'untrusted_result')); get.assert_not_called()
 
+    def test_bad_choices_keep_the_signed_list_without_any_fetch(self):
+        self.results([item('Paper')])
+        with patch.object(core.Client, 'get') as get:
+            for command, option, number in [('verify', '--index', '1'), ('download', '--index', '-1'),
+                                             ('verify', '--variant', '1')]:
+                code, out = self.run_cli(command, *BASE, '--results', str(self.root/'r.json'),
+                                         '--out', str(self.root/'choice.jpg'), option, number)
+                error = json.loads(out)
+                self.assertEqual((code, error['error']), (2, 'invalid_index'))
+                self.assertIn('#0', error['message'])
+                self.assertIn('signed list', error['next_action'])
+            get.assert_not_called()
+
+    def test_sheet_keeps_display_order_and_recovers_locally(self):
+        self.results([item('A'), item('B'), item('C')])
+        self.assertEqual(self.sheet('--items', '2,0')[1]['shown'], [2, 0])
+        self.assertIn('fresh output path', self.sheet()[1]['next_action'])
+        with patch.dict(sys.modules, {'PIL': None}):
+            self.assertIn('decoder', self.sheet()[1]['next_action'])
+
+    def test_empty_list_needs_no_preview(self):
+        self.assertIn('same source', self.results([])[1])
+        failed = {'query': 'taxi', 'category': 'models', 'items': [],
+                  'failed_providers': [{'provider': 'test', 'error': 'transport_error', 'message': 'offline'}]}
+        self.assertIn('Check the failures', present.listing(failed, 'results.json'))
+        code, error, get = self.sheet()
+        self.assertEqual((code, error['error']), (2, 'empty_results'))
+        self.assertIn('subject noun', error['next_action'])
+        get.assert_not_called()
+        receipt = self.root / 'receipt.json'
+        code, _ = self.run_cli('verify', *BASE, '--results', str(self.root/'r.json'),
+                               '--out', str(self.root/'choice.jpg'), '--envelope-out', str(receipt))
+        result = json.loads(receipt.read_text())
+        self.assertEqual((code, result['status'], result['errors'][0]['code']), (2, 'refused', 'empty_results'))
+        self.assertEqual(result['outputs'], [])
+
+    def test_local_model_candidates_are_not_downloads(self):
+        with patch.object(core.Client, 'get') as get, patch('socket.create_connection') as connect:
+            for provider, query in [('kaykit', 'taxi'), ('polygonalmind', 'tree')]:
+                path = self.root / (provider + '.json')
+                code, out = self.run_cli('search', *BASE, '--provider', provider, '--category', 'models',
+                                         '--query', query, '--brief', '--out', str(path))
+                self.assertEqual(code, 0, out)
+                self.assertIn('#0 ', out)
+                self.assertEqual(json.loads(path.read_text())['payload']['trace'], [])
+            get.assert_not_called()
+            connect.assert_not_called()
+            self.assertFalse(list(self.root.rglob('*.glb')))
+
     def test_sheet_reads_the_colour_map_of_a_texture_package(self):
         self.results([item('Paper006', 'ambientcg', url='https://ambientcg.com/get?file=a.zip')])
         body = io.BytesIO()

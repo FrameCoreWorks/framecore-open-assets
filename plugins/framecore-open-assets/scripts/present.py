@@ -47,7 +47,8 @@ def listing(payload, path):
     if items and terms and not any(matched(i, terms) for i in items):
         out.append(f"No title names {' or '.join(terms)}: check that these fit, or try another word before offering them.")
     if not items:
-        out.append('Nothing found. Try one plain English noun, another category or another provider.')
+        out.append('No candidates returned. Check the failures below before drawing conclusions.' if payload.get('failed_providers')
+                   else 'No matches. Try one plain English noun in the same source.')
     out += [f"Failed: {f['provider']} ({f['error']}): {f['message']}" for f in payload.get('failed_providers', [])]
     return '\n'.join(out)
 
@@ -87,6 +88,8 @@ def sheet(payload, target, state, host, model, indexes=None):
     """Draw up to 16 results as one numbered picture so that a person or a model can choose by eye."""
     if payload['category'] not in ('photos', 'graphics', 'models'):
         raise Refused('unsupported_category', 'A contact sheet needs photos, graphics or 3D models')
+    if not payload['items']:
+        raise Refused('empty_results', 'This search returned no items to preview.')
     try:
         from PIL import Image, ImageDraw, ImageFont
     except ImportError:

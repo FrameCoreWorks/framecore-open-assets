@@ -27,6 +27,24 @@ WORKAROUNDS = ('Do not retry. Tell the user in one or two sentences that this en
                'computer with open internet; or continue with the user\'s own files or assets made in code.')
 
 
+RECOVERY = {
+    'network_blocked': WORKAROUNDS,
+    'invalid_index': 'Keep the signed list. Match the displayed # and variant to the chosen item. Ask if unclear.',
+    'decoder_missing': 'Keep the selection. Offer a text list or set up the missing decoder with permission.',
+    'output_exists': 'Keep the original files. Use a fresh output path for this choice.',
+    'package_output': 'Choose a new path in the project outside the plugin.',
+    'empty_results': 'Check any provider failures first. For zero matches, try one subject noun in the same source.',
+    'rights_blocked': 'Do not use the file. Review the stated restriction and ask before changing terms.',
+    'host_not_verified': 'Use verify for this host and category before download.',
+    'untrusted_result': 'Discard the untrusted list. Search again on this host and confirm the choice.',
+    'stale_result': 'Refresh the search and confirm the item again. Do not reuse the old number.',
+    'host_mismatch': 'Search again on the target host and confirm the item.',
+    'input_limit': 'Correct the request using the reported limit before continuing.',
+    'unsupported_category': 'Check the requested operation and category. Ask before changing the source or media type.',
+    'busy': 'Wait for the current operation to finish. Keep the same provider.',
+}
+
+
 def fingerprint():
     digest = hashlib.sha256()
     paths = [ROOT / 'providers.json', *sorted((ROOT / 'scripts').rglob('*.py'))]
@@ -138,7 +156,9 @@ def reach(providers):
               'providers': rows, 'ready_providers': ready,
               'blocked_domains': [d for d, s in seen.items() if s != 'reachable'], 'allowlist': allowlist()}
     if output['network'] != 'open':
-        output['advice'] = WORKAROUNDS
+        output['advice'] = ('Use only ready_providers for network requests. Check each provider state. '
+                            'An unreachable host alone does not establish a network policy block. '
+                            'For a confirmed block, see `runtime.py domains --provider NAME` or use your own files.')
     return output
 
 
@@ -410,9 +430,15 @@ def main(argv=None):
             save_new(args.out, output)
         else:
             payload = load_results(args)
-            if args.index < 0 or args.variant < 0:
-                raise Refused('invalid_index', 'Indices start at zero')
-            item = payload['items'][args.index]
+            items = payload['items']
+            if not items:
+                raise Refused('empty_results', 'This search returned no items to select.')
+            if not 0 <= args.index < len(items):
+                choices = '#0' if len(items) == 1 else f'#0 through #{len(items)-1}'
+                raise Refused('invalid_index', f'No result #{args.index}. This list contains {choices}.')
+            item = items[args.index]
+            if not 0 <= args.variant < len(item['variants']):
+                raise Refused('invalid_index', f'Result #{args.index} has no variant {args.variant}.')
             provider, category = item['provider'], item['category']
             if args.command == 'download' and not proof_valid(args.state, args.host, provider, category):
                 raise Refused('host_not_verified', 'Use verify for the first selected asset on this host/category')
@@ -444,8 +470,7 @@ def main(argv=None):
         # archives must produce a failed result, never a traceback that looks like success.
         error = {'status': 'FAIL', 'error': getattr(exc, 'kind', 'invalid_input_or_response'),
                  'message': str(exc), 'trace': [e for c in clients for e in c.trace],
-                 'next_action': WORKAROUNDS if getattr(exc, 'kind', '') == 'network_blocked'
-                 else NEXT_ACTION}
+                 'next_action': RECOVERY.get(getattr(exc, 'kind', ''), NEXT_ACTION)}
         print(json.dumps(error, indent=2))
         code = 2
     if args.envelope_out and envelope_ok:

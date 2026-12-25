@@ -76,7 +76,7 @@ Exit 0 means the command completed, not that every result is commercially cleare
 JSON with `status`, `error`, `message`, request `trace` and `next_action`. The complete error codes:
 
 - Request and policy: `unknown_provider`, `policy_hold`, `invalid_model`, `missing_hypothesis`,
-  `input_limit`, `unsupported_category`, `invalid_index`, `host_mismatch`, `host_not_verified`,
+  `input_limit`, `unsupported_category`, `invalid_index`, `empty_results`, `host_mismatch`, `host_not_verified`,
   `rights_blocked`, `daily_quota`, `busy`.
 - Provenance and outputs: `untrusted_result`, `stale_result`, `result_size`, `output_exists`,
   `package_output`, `provider_mismatch`.

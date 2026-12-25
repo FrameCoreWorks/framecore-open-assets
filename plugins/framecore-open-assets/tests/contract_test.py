@@ -198,7 +198,7 @@ class Envelope(unittest.TestCase):
         self.assertIn('Envelope not written', err.getvalue())
 
     def test_deliberate_gates_map_to_refused(self):
-        for kind in ('size_limit', 'provider_mismatch', 'rights_blocked'):
+        for kind in ('size_limit', 'provider_mismatch', 'rights_blocked', 'empty_results'):
             self.assertEqual(contract.status_for(kind), 'refused')
 
 class Contract(unittest.TestCase):

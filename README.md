@@ -8,7 +8,7 @@ Free media for your projects in **Claude, Codex and ChatGPT**, maintained by Fra
 
 [![A numbered contact sheet with eight winter landscapes: a Japanese print, Dutch skating scenes, a snowy field, a red sunset, an etching and an engraving](assets/demo/contact-sheet.jpg)](assets/demo/README.md)
 
-The answer to "winter landscape": you pick a number and get the full-size file ([the works and their credits](assets/demo/README.md)).
+The answer to "winter landscape": pick the number printed on a picture, even if the numbers skip. The assistant checks the selected file and its licence before delivery ([the works and their credits](assets/demo/README.md)).
 
 [![Eight low-poly 3D models: a yellow taxi, an armchair, a burger, a knight, a decorated christmas tree, a castle, a space truck and a palm tree](assets/demo/models-sheet.jpg)](assets/demo/README.md)
 
@@ -48,15 +48,15 @@ Working in the cloud (Claude Code on the web or phone)? Media sites are often bl
 
 ### If search fails
 
-Most failed searches are a network setting, not a broken plugin. Ask the assistant to run the connection check, or run it yourself:
+A search can return no matches even when a source is reachable. The included KayKit and Polygonal Mind indexes can suggest model names offline. Checking or saving a model still needs a connection. Ask the assistant to run the connection check, or run it yourself:
 
 ```bash
 python3 plugins/framecore-open-assets/scripts/runtime.py reach
 ```
 
-- `blocked` (or a search error `network_blocked`): your environment refuses those addresses. Add the `allowlist` it prints to the environment's allowed domains ([where to do that](docs/CLOUD_NETWORK.md)), then start a new session.
+- Overall `blocked` means none of the tested sources was ready. Check each source below it. If access is explicitly refused, check the relevant domains with the person who manages the [network settings](docs/CLOUD_NETWORK.md). The full allowlist includes other providers too.
 - `reachable`: the address answers, but a search can still be refused with HTTP 401, 403 or 429 or a CAPTCHA page. Some sources refuse cloud addresses and work from a home connection. The assistant uses another source, and asks first when you named the source yourself.
-- `unreachable` or `unknown` for one source: it may be down, or a local DNS or proxy problem is in the way. The others still work.
+- `unreachable` or `unknown` for one source: it may be down, or a local DNS or proxy problem is in the way. Check which other sources are listed as ready.
 
 `reach` only opens a connection; it sends no request to the site.
 
